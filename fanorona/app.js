@@ -241,8 +241,7 @@
     el('btnStop').addEventListener('click', stopChain);
     el('btnUndo').addEventListener('click', undo);
     el('btnNew').addEventListener('click', function () {
-      if (confirmBox('Commencer une nouvelle partie ? La partie en cours reste récupérable avec Annuler.'))
-        resetTo(F.newState(F.initialBoard(), 'w', 'Nouvelle partie'), 'Nouvelle partie : les Blancs commencent.');
+      resetTo(F.newState(F.initialBoard(), 'w', 'Nouvelle partie'), 'Nouvelle partie. Annuler ramène la partie précédente.');
     });
     el('btnClaude').addEventListener('click', function () { resetTo(claudeGame(), 'Position de la partie avec Claude rechargée.'); });
     el('btnCopy').addEventListener('click', function () { copy(F.exportText(state), 'Position copiée. Colle-la dans la conversation.'); });
@@ -261,7 +260,6 @@
     render();
   });
 
-  function confirmBox(msg) { return window.confirm ? window.confirm(msg) : true; }
   function history_clearHash() {
     try { window.history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
     save();

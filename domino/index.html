@@ -7,7 +7,7 @@
 <title>Domino | Jeux de société</title>
 <meta name="description" content="Domino double-six à 2, 3 ou 4 joueurs, entre amis ou contre l'IA : jeu bloqué ou avec pioche.">
 <script src="../js/theme.js?v=1"></script>
-<link rel="stylesheet" href="../css/style.css?v=10">
+<link rel="stylesheet" href="../css/style.css?v=11">
 </head>
 <body>
 <header class="top">
@@ -20,12 +20,21 @@
     <div class="bar">
       <span id="status">Chargement…</span>
     </div>
+    <div class="actions top-actions">
+      <button id="btnDraw" class="btn primary" hidden>Piocher</button>
+      <button id="btnPass" class="btn primary" hidden>Passer</button>
+      <button id="btnHint" class="btn">Indice</button>
+      <button id="btnReplayPrev" class="btn" hidden>Revoir la manche précédente</button>
+      <button id="btnShowResult" class="btn primary" hidden>Résultat de la manche</button>
+      <button id="btnSetup" class="btn">Nouvelle partie</button>
+      <button id="btnQuit" class="btn quit">Quitter</button>
+    </div>
     <div id="opponents" class="opponents"></div>
 
     <div class="table-area">
-      <div id="dropL" class="drop" hidden>Poser à gauche</div>
+      <div id="dropL" class="drop" hidden>Poser au début</div>
       <div id="line" class="line" aria-label="Dominos posés"></div>
-      <div id="dropR" class="drop" hidden>Poser à droite</div>
+      <div id="dropR" class="drop" hidden>Poser à la fin</div>
     </div>
     <div class="table-info"><span id="ends"></span><span id="stockInfo"></span></div>
 
@@ -34,14 +43,6 @@
       <div id="hand" class="hand"></div>
     </div>
 
-    <div class="actions">
-      <button id="btnDraw" class="btn primary" hidden>Piocher</button>
-      <button id="btnPass" class="btn primary" hidden>Passer</button>
-      <button id="btnHint" class="btn">Indice</button>
-      <button id="btnReplayPrev" class="btn" hidden>Revoir la manche précédente</button>
-      <button id="btnSetup" class="btn">Nouvelle partie</button>
-      <button id="btnQuit" class="btn quit">Quitter</button>
-    </div>
     <div id="flash" class="flash" hidden></div>
 
     <div id="cover" class="overlay" hidden>
@@ -53,6 +54,7 @@
 
     <div id="result" class="overlay" hidden>
       <div class="overlay-card wide">
+        <button type="button" class="xclose" id="xResult" aria-label="Fermer">×</button>
         <h2 id="resTitle"></h2>
         <p id="resText"></p>
         <div id="resHands" class="res-hands"></div>
@@ -67,6 +69,7 @@
 
     <div id="replay" class="overlay" hidden>
       <div class="overlay-card wide replay">
+        <button type="button" class="xclose" id="xReplay" aria-label="Fermer">×</button>
         <h2 id="rpTitle">Revoir la manche</h2>
         <p id="rpText" class="rp-text"></p>
         <div id="rpLine" class="line rp-line"></div>
@@ -85,6 +88,7 @@
 
     <div id="setup" class="overlay" hidden>
       <form id="setupForm" class="overlay-card wide setup">
+        <button type="button" class="xclose" id="xSetup" aria-label="Fermer">×</button>
         <h2>Nouvelle partie de domino</h2>
         <div class="setup-grid">
           <label>Nombre de joueurs
@@ -159,7 +163,7 @@
 <script src="../js/stats.js?v=1"></script>
 <script src="../js/avatar.js?v=1"></script>
 <script src="../js/session.js?v=2"></script>
-<script src="domino.js?v=1"></script>
-<script src="app.js?v=3"></script>
+<script src="domino.js?v=2"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

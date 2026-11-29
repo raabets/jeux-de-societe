@@ -7,7 +7,7 @@
 <title>Échecs | Jeux de société</title>
 <meta name="description" content="Jouer aux échecs dans le navigateur, contre une IA à trois niveaux ou à deux.">
 <script src="../js/theme.js?v=1"></script>
-<link rel="stylesheet" href="../css/style.css?v=10">
+<link rel="stylesheet" href="../css/style.css?v=11">
 </head>
 <body>
 <header class="top">
@@ -21,6 +21,15 @@
       <span id="turnDot" class="dot white"></span>
       <span id="status">Chargement…</span>
     </div>
+    <div class="actions top-actions">
+      <button id="btnUndo" class="btn">Annuler</button>
+      <button id="btnHint" class="btn">Indice</button>
+      <button id="btnReview" class="btn" hidden>Revoir la partie</button>
+      <button id="btnNewAI" class="btn primary">Nouvelle partie contre l'IA</button>
+      <button id="btnNew" class="btn">Nouvelle partie à deux</button>
+      <button id="btnFlip" class="btn">Retourner l'échiquier</button>
+      <button id="btnQuit" class="btn quit">Quitter</button>
+    </div>
     <div id="players" class="players"></div>
     <div class="taken" id="takenTop"></div>
     <div id="cboard" class="cboard" role="grid" aria-label="Échiquier"></div>
@@ -32,15 +41,6 @@
       <button class="btn" data-p="b">Fou</button>
       <button class="btn" data-p="n">Cavalier</button>
       <button class="btn" data-p="">Annuler</button>
-    </div>
-    <div class="actions">
-      <button id="btnUndo" class="btn">Annuler</button>
-      <button id="btnHint" class="btn">Indice</button>
-      <button id="btnReview" class="btn" hidden>Revoir la partie</button>
-      <button id="btnNewAI" class="btn primary">Nouvelle partie contre l'IA</button>
-      <button id="btnNew" class="btn">Nouvelle partie à deux</button>
-      <button id="btnFlip" class="btn">Retourner l'échiquier</button>
-      <button id="btnQuit" class="btn quit">Quitter</button>
     </div>
     <div id="flash" class="flash" hidden></div>
   </section>

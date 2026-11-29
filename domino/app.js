@@ -21,6 +21,48 @@
       '<rect x="1" y="1" width="' + (w - 2) + '" height="' + (h - 2) + '" rx="7"/>' + line +
       '<g class="pips">' + half(a, 0, 0) + half(b, vertical ? 0 : 40, vertical ? 40 : 0) + '</g></svg>';
   }
+  /* Chaîne en serpentin : elle avance en ligne, et au bord elle tourne de 90°
+     (un domino posé debout) puis repart dans l'autre sens sur la rangée suivante. */
+  function half2(v, cx, cy) {
+    return FACE[v].map(function (k) { return '<circle cx="' + (cx - 20 + PIP[k][0]) + '" cy="' + (cy - 20 + PIP[k][1]) + '" r="4"/>'; }).join('');
+  }
+  function piece(x, y, w, h, a, b, vertical, cls) {
+    // (x, y) coin haut gauche ; a = première moitié (gauche ou haut), b = seconde.
+    var out = '<g class="tile ' + (cls || '') + '"><rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (w - 2) + '" height="' + (h - 2) + '" rx="7"/>';
+    if (vertical) out += '<line x1="' + (x + 6) + '" y1="' + (y + 40) + '" x2="' + (x + 34) + '" y2="' + (y + 40) + '"/><g class="pips">' + half2(a, x + 20, y + 20) + half2(b, x + 20, y + 60) + '</g>';
+    else out += '<line x1="' + (x + 40) + '" y1="' + (y + 6) + '" x2="' + (x + 40) + '" y2="' + (y + 34) + '"/><g class="pips">' + half2(a, x + 20, y + 20) + half2(b, x + 60, y + 20) + '</g>';
+    return out + '</g>';
+  }
+  function snake(line, maxW) {
+    var parts = [], dir = 1, x = 0, rowY = 40, maxY = 0, prevBottom = 60, n = line.length;
+    line.forEach(function (t, k) {
+      var cls = (k === 0 ? 'endL ' : '') + (k === n - 1 ? 'endR' : ''), len = t.d ? 40 : 80;
+      var fits = dir > 0 ? x + len <= maxW : x - len >= 0;
+      if (!fits && k > 0 && !t.d) {
+        // Virage : domino debout sous le bout de la rangée, puis on repart en sens inverse.
+        var cx = dir > 0 ? x - 40 : x, top = prevBottom;
+        parts.push(piece(cx, top, 40, 80, t.l, t.r, true, cls));
+        rowY = top + 60; maxY = Math.max(maxY, top + 80);
+        dir = -dir; x = dir > 0 ? cx + 40 : cx; prevBottom = rowY + 20;
+        return;
+      }
+      if (!fits && k > 0) { dir = -dir; rowY = prevBottom + 60; x = dir > 0 ? 0 : maxW; }
+      if (t.d) { // double posé en travers
+        var dx = dir > 0 ? x : x - 40;
+        parts.push(piece(dx, rowY - 40, 40, 80, t.l, t.r, true, cls));
+        prevBottom = Math.max(rowY + 20, rowY + 40); maxY = Math.max(maxY, rowY + 40);
+        x += dir * 40;
+      } else {
+        var hx = dir > 0 ? x : x - 80;
+        // Vers la droite : l|r ; vers la gauche : la valeur d'arrivée est à droite.
+        parts.push(dir > 0 ? piece(hx, rowY - 20, 80, 40, t.l, t.r, false, cls) : piece(hx, rowY - 20, 80, 40, t.r, t.l, false, cls));
+        prevBottom = Math.max(k > 0 && line[k - 1].d ? rowY + 40 : 0, rowY + 20); maxY = Math.max(maxY, rowY + 20);
+        x += dir * 80;
+      }
+    });
+    return '<svg class="snake" viewBox="0 0 ' + maxW + ' ' + (maxY + 4) + '" width="100%" preserveAspectRatio="xMidYMin meet">' + parts.join('') + '</svg>';
+  }
+
   function backSVG() { return '<svg class="tile v back" viewBox="0 0 40 80"><rect x="1" y="1" width="38" height="78" rx="7"/></svg>'; }
 
   /* ---------- Sauvegarde ---------- */
@@ -81,10 +123,8 @@
     el('opponents').innerHTML = opp;
 
     // Chaîne posée
-    el('line').innerHTML = state.line.length
-      ? state.line.map(function (t, k) { return tileSVG(t.l, t.r, t.d, (k === 0 ? 'endL ' : '') + (k === state.line.length - 1 ? 'endR' : '')); }).join('')
-      : '<p class="muted empty">Aucun domino posé.</p>';
-    el('ends').textContent = e ? 'Bouts : ' + e[0] + ' à gauche, ' + e[1] + ' à droite' : '';
+    drawLine();
+    el('ends').textContent = e ? 'Bouts : ' + e[0] + ' au début, ' + e[1] + ' à la fin' : '';
     el('stockInfo').textContent = state.config.mode === 'pioche' ? 'Pioche : ' + state.stock.length : 'Jeu bloqué' + (state.asleep ? ' (' + state.asleep + ' dominos écartés)' : '');
 
     // Ma main
@@ -102,7 +142,7 @@
     var sides = selected >= 0 ? legal.filter(function (m) { return m.i === selected; }).map(function (m) { return m.side; }) : [];
     el('dropL').hidden = sides.indexOf('L') < 0 || !e;
     el('dropR').hidden = sides.indexOf('R') < 0;
-    el('dropR').textContent = e ? 'Poser à droite' : 'Poser ce domino';
+    el('dropR').textContent = e ? 'Poser à la fin' : 'Poser ce domino';
 
     // Boutons
     el('btnDraw').hidden = !(myTurn && D.canDraw(state));
@@ -137,9 +177,19 @@
     renderResult();
   }
 
+  function drawLine() {
+    var box = el('line'), px = box.clientWidth || 800;
+    // 1 unité du dessin = 0,8 px : un domino couché fait 64 px de long.
+    var maxW = Math.max(240, Math.floor(px / 0.8) - 8);
+    box.innerHTML = state.line.length ? snake(state.line, maxW) : '<p class="muted empty">Aucun domino posé.</p>';
+  }
+
+  var resultClosed = false;
   function renderResult() {
     var r = state.roundResult;
-    el('result').hidden = !r;
+    if (!r) resultClosed = false;
+    el('result').hidden = !r || resultClosed;
+    el('btnShowResult').hidden = !(r && resultClosed);
     if (!r) return;
     var over = state.matchWinner !== null && state.matchWinner !== undefined;
     el('resTitle').textContent = over ? state.players[state.matchWinner].name + ' gagne la partie !' : 'Fin de la manche ' + state.round;
@@ -283,6 +333,7 @@
       if (s) s.value = p.type === 'human' ? 'ami' : p.level;
     });
     el('btnCancelSetup').hidden = !state;
+    el('xSetup').hidden = !state;
     el('setup').hidden = false;
   }
   function startMatch(ev) {
@@ -317,7 +368,7 @@
     var st = rp.steps[rp.k];
     el('rpSlider').value = rp.k;
     el('rpText').textContent = 'Étape ' + (rp.k + 1) + ' / ' + rp.steps.length + ' : ' + st.text;
-    el('rpLine').innerHTML = st.line.length ? st.line.map(function (t) { return tileSVG(t.l, t.r, t.d, 'small2'); }).join('') : '<p class="muted empty">Aucun domino posé.</p>';
+    el('rpLine').innerHTML = st.line.length ? snake(st.line, Math.max(240, Math.floor((el('rpLine').clientWidth || 560) / 0.6) - 8)) : '<p class="muted empty">Aucun domino posé.</p>';
     el('rpHands').innerHTML = state.players.map(function (p, i) {
       var hd = st.hands[i] || [];
       return '<div class="res-row' + (i === st.turn ? ' now' : '') + '"><div class="opp-head">' + av(p, i) + '<strong>' + esc(p.name) + '</strong> · ' + D.handPips(hd) + ' en main</div><div class="res-tiles">' +
@@ -347,7 +398,7 @@
       if (!mv) return;
       hintIdx = mv.i; selected = -1; render();
       var t = cur().hand[mv.i], e = D.ends(state);
-      flash('Indice : pose ' + D.tileText(t) + (e ? (mv.side === 'L' ? ' à gauche' : ' à droite') : ''));
+      flash('Indice : pose ' + D.tileText(t) + (e ? (mv.side === 'L' ? ' au début' : ' à la fin') : ''));
     });
     el('btnReveal').addEventListener('click', function () { shownFor = state.turn; save(); render(); });
     el('btnNext').addEventListener('click', function () {
@@ -355,6 +406,11 @@
       state = D.newRound(state); shownFor = -1; after();
     });
     el('btnSetup').addEventListener('click', openSetup);
+    el('xResult').addEventListener('click', function () { resultClosed = true; render(); });
+    el('btnShowResult').addEventListener('click', function () { resultClosed = false; render(); });
+    el('xReplay').addEventListener('click', closeReplay);
+    el('xSetup').addEventListener('click', function () { if (state) el('setup').hidden = true; });
+    if (window.ResizeObserver) new ResizeObserver(function () { if (state) drawLine(); }).observe(el('line'));
     el('btnReview').addEventListener('click', function () { openReplay(replay, 'result'); });
     el('btnReplayPrev').addEventListener('click', function () { openReplay(lastReplay, null); });
     el('rpFirst').addEventListener('click', function () { rpStop(); rpGo(0); });

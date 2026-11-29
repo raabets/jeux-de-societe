@@ -7,7 +7,7 @@
 <title>Fanoron-tsivy | Jeux de société</title>
 <meta name="description" content="Plateau de fanorona interactif : approche, retrait, chaînes de captures, partie à deux sur le même appareil.">
 <script src="../js/theme.js?v=1"></script>
-<link rel="stylesheet" href="../css/style.css?v=10">
+<link rel="stylesheet" href="../css/style.css?v=11">
 </head>
 <body>
 <header class="top">
@@ -21,14 +21,7 @@
       <span id="turnDot" class="dot white"></span>
       <span id="status">Chargement…</span>
     </div>
-    <div id="players" class="players"></div>
-    <svg id="board" role="img" aria-label="Plateau de fanorona"></svg>
-    <div id="choice" class="choice" hidden>
-      <span>Ce coup peut capturer de deux façons :</span>
-      <button id="btnA" class="btn a">Approche</button>
-      <button id="btnR" class="btn r">Retrait</button>
-    </div>
-    <div class="actions">
+    <div class="actions top-actions">
       <button id="btnStop" class="btn primary" hidden>Terminer la chaîne</button>
       <button id="btnVela" class="btn vela" hidden>Le perdant demande le vela</button>
       <button id="btnUndo" class="btn">Annuler</button>
@@ -37,6 +30,13 @@
       <button id="btnNewAI" class="btn primary">Nouvelle partie contre l'IA</button>
       <button id="btnNew" class="btn">Nouvelle partie à deux</button>
       <button id="btnQuit" class="btn quit">Quitter</button>
+    </div>
+    <div id="players" class="players"></div>
+    <svg id="board" role="img" aria-label="Plateau de fanorona"></svg>
+    <div id="choice" class="choice" hidden>
+      <span>Ce coup peut capturer de deux façons :</span>
+      <button id="btnA" class="btn a">Approche</button>
+      <button id="btnR" class="btn r">Retrait</button>
     </div>
     <div id="flash" class="flash" hidden></div>
   </section>

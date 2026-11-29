@@ -23,7 +23,8 @@
   }
 
   function dialog(title, text, buttons) {
-    var box = el('<div class="overlay session"><div class="overlay-card"><h2></h2><p class="sess-text"></p><div class="actions"></div></div></div>');
+    var box = el('<div class="overlay session"><div class="overlay-card"><button type="button" class="xclose" aria-label="Fermer">\u00D7</button><h2></h2><p class="sess-text"></p><div class="actions"></div></div></div>');
+    box.querySelector('.xclose').addEventListener('click', function () { box.remove(); });
     box.querySelector('h2').textContent = title;
     box.querySelector('.sess-text').textContent = text;
     var bar = box.querySelector('.actions');
@@ -75,9 +76,8 @@
     var buttons = [{ label: opts.newLabel || 'Nouvelle partie', primary: true, action: opts.onNew }];
     (opts.extra || []).forEach(function (b) { buttons.push(b); });
     if (opts.onReplay) buttons.push({ label: 'Revoir la partie', action: opts.onReplay });
-    buttons.push({ label: 'Enregistrer et quitter', action: function () { if (opts.save) opts.save(); location.href = opts.home; } });
-    buttons.push({ label: 'Quitter sans enregistrer', danger: true, action: function () { discard(opts.key); location.href = opts.home; } });
-    buttons.push({ label: 'Fermer' });
+    // Partie finie : rien à enregistrer, on quitte simplement.
+    buttons.push({ label: 'Quitter', danger: true, action: function () { discard(opts.key); location.href = opts.home; } });
     return dialog(opts.title, opts.text || '', buttons);
   }
 

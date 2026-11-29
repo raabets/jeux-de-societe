@@ -7,7 +7,7 @@
 <title>Fanoron-telo | Jeux de société</title>
 <meta name="description" content="Fanoron-telo, le fanorona sur 3 x 3 points : pose tes trois pions, puis déplace-les pour les aligner.">
 <script src="../js/theme.js?v=1"></script>
-<link rel="stylesheet" href="../css/style.css?v=10">
+<link rel="stylesheet" href="../css/style.css?v=11">
 </head>
 <body>
 <header class="top">
@@ -21,9 +21,7 @@
       <span id="turnDot" class="dot white"></span>
       <span id="status">Chargement…</span>
     </div>
-    <div id="players" class="players"></div>
-    <svg id="board" role="img" aria-label="Plateau de fanoron-telo"></svg>
-    <div class="actions">
+    <div class="actions top-actions">
       <button id="btnUndo" class="btn">Annuler</button>
       <button id="btnHint" class="btn">Indice</button>
       <button id="btnReview" class="btn" hidden>Revoir la partie</button>
@@ -31,6 +29,8 @@
       <button id="btnNew" class="btn">Nouvelle partie à deux</button>
       <button id="btnQuit" class="btn quit">Quitter</button>
     </div>
+    <div id="players" class="players"></div>
+    <svg id="board" role="img" aria-label="Plateau de fanoron-telo"></svg>
     <div id="flash" class="flash" hidden></div>
   </section>
 

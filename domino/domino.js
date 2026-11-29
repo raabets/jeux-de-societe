@@ -76,7 +76,7 @@
     piece.d = piece.l === piece.r;
     if (mv.side === 'L' && e) s.line.unshift(piece); else s.line.push(piece);
     s.passes = 0; s.drew = 0;
-    s.log.push({ who: s.turn, text: p.name + ' pose ' + tileText(t) + (e ? (mv.side === 'L' ? ' à gauche' : ' à droite') : '') });
+    s.log.push({ who: s.turn, text: p.name + ' pose ' + tileText(t) + (e ? (mv.side === 'L' ? ' au début' : ' à la fin') : '') });
     if (!p.hand.length) return endRound(s, s.turn, 'domino');
     s.turn = (s.turn + 1) % s.players.length;
     return s;

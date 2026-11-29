@@ -7,14 +7,17 @@
 <title>Jeux de société</title>
 <meta name="description" content="Jeux de société jouables dans le navigateur : fanorona (tsivy, dimy, telo), échecs et domino, contre une IA ou entre amis.">
 <script src="js/theme.js?v=1"></script>
-<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body>
 <header class="top">
   <h1>Jeux de société</h1>
 </header>
 <main class="hub">
-  <p class="intro">Des jeux de plateau à jouer dans le navigateur, contre une IA à trois niveaux ou entre amis sur le même appareil. Nouveau venu ? Lis le <a href="regles.html">mode d'emploi</a>.</p>
+  <section class="hero">
+    <h2>Le fanorona de Madagascar, et d'autres jeux de plateau, à jouer tout de suite.</h2>
+    <p>Joue au fanorona dans ses trois tailles (avec le vela pour la revanche), aux échecs et au domino, contre une IA à trois niveaux ou à deux sur le même appareil. Rien à installer.</p>
+  </section>
   <div class="cards">
     <a class="game-card" href="fanorona/index.html">
       <svg class="mini" viewBox="0 0 268 148" aria-hidden="true">
@@ -22,14 +25,16 @@
         <g class="lines" id="fano"></g>
       </svg>
       <h2>Fanorona</h2>
-      <p>Le jeu traditionnel malgache, en trois tailles : fanoron-tsivy (9 x 5) avec le vela, fanoron-dimy (5 x 5) et fanoron-telo (3 x 3).</p>
-      <span class="tag">3 variantes</span>
+      <p>Le jeu traditionnel malgache : approche, retrait et captures en chaîne.</p>
+      <div class="meta"><span>Contre l’IA · À deux</span><span>3 tailles de plateau</span></div>
+      <span class="play">Choisir une variante</span>
     </a>
     <a class="game-card" href="echecs/index.html">
       <svg class="mini" viewBox="0 0 148 148" aria-hidden="true" id="chessMini"></svg>
       <h2>Échecs</h2>
-      <p>Tous les coups légaux (roque, prise en passant, promotion), échec et mat, nulles, et une IA à trois niveaux.</p>
-      <span class="tag">Disponible</span>
+      <p>Le grand classique, avec tous les coups légaux et un indice si tu bloques.</p>
+      <div class="meta"><span>Contre l’IA · À deux</span><span>Environ 20 à 40 min</span></div>
+      <span class="play">Jouer</span>
     </a>
     <a class="game-card" href="domino/index.html">
       <svg class="mini" viewBox="0 0 200 100" aria-hidden="true">
@@ -38,13 +43,14 @@
         <circle cx="110" cy="35" r="6"/><circle cx="130" cy="35" r="6"/><circle cx="110" cy="65" r="6"/><circle cx="130" cy="65" r="6"/><circle cx="110" cy="50" r="6"/><circle cx="130" cy="50" r="6"/></g>
       </svg>
       <h2>Domino</h2>
-      <p>Le double-six à 28 dominos, de 2 à 4 joueurs, entre amis ou contre l'IA. Jeu bloqué ou avec pioche, 5 ou 7 dominos, manches jusqu'à 90, 120, 160 ou 180 points.</p>
-      <span class="tag">Nouveau</span>
+      <p>Le double-six à 28 dominos, de 2 à 4 joueurs, jeu bloqué ou avec pioche.</p>
+      <div class="meta"><span>Contre l’IA · Entre amis</span><span>Environ 10 à 30 min</span></div>
+      <span class="play">Jouer</span>
     </a>
     <a class="game-card" href="regles.html">
       <h2>Mode d'emploi</h2>
-      <p>Les règles de chaque jeu (fanoron-tsivy, vela, fanoron-dimy, fanoron-telo, échecs, domino) et le fonctionnement de l'interface.</p>
-      <span class="tag">À lire d'abord</span>
+      <p>Les règles de chaque jeu et le fonctionnement de l'interface, à consulter quand tu veux.</p>
+      <span class="play ghost">Lire les règles</span>
     </a>
   </div>
 </main>

@@ -19,7 +19,9 @@
     return s;
   }
   function over() { return !!(state && (state.winner || state.draw)); }
-  function aiTurn() { return !!(state && state.ai && state.turn === state.ai.color && !over()); }
+  function aiTurn() { return !!(state && ((state.ai && state.turn === state.ai.color && !over()) || online() && Online.waiting())); }
+  function online() { return !!(window.Online && Online.active()); }
+  function busyMsg() { return online() ? Online.waitText() : "C'est au tour de l'IA."; }
 
   /* Nulle quand la même position (même joueur au trait) revient pour la troisième fois. */
   function checkRepetition() {
@@ -36,10 +38,12 @@
   function Y(i) { return M + (F.ROWS - 1 - F.row(i)) * S; }
 
   function save() {
+    if (online()) return; // partie à distance : la sauvegarde de l'appareil reste intacte
     try { localStorage.setItem(SAVE_KEY, JSON.stringify({ state: state, history: history.slice(-200) })); } catch (e) { }
     if (window.Session) Session.stamp(SAVE_KEY, (state.ai ? "contre l'IA " + LEVEL_NAMES[state.ai.level] : 'à deux') + ', Blancs ' + F.count(state.board, 'w') + ' pions, Noirs ' + F.count(state.board, 'b'));
   }
   function load() {
+    if (window.Online && Online.param()) { history = []; return freshGame(null); }
     var fromHash = readHash();
     if (fromHash) return fromHash;
     try {
@@ -153,7 +157,7 @@
   function startDrag(e, i) {
     if (e.button !== undefined && e.button !== 0) return;
     if (replayView) return;
-    if (aiTurn()) { flash("C'est au tour de l'IA."); return; }
+    if (aiTurn()) { flash(busyMsg()); return; }
     if (preview) { el('moveInput').value = ''; preview = null; }
     if (pending || over()) return;
     var canMove = F.legalMoves(state).some(function (m) { return m.from === i; });
@@ -255,13 +259,14 @@
     after();
   }
 
-  function after() { checkRepetition(); recordIfOver(); save(); render(); checkEnd(); maybeAI(); }
+  function after() { checkRepetition(); recordIfOver(); if (window.Online) Online.changed(); save(); render(); checkEnd(); maybeAI(); }
 
   /* ---------- Fin de partie et relecture ---------- */
   function resultText() {
     if (state.draw) return 'Partie nulle : la même position est revenue trois fois.';
     if (state.vela && state.winner !== state.vela.winner) return 'Vela réussi : le perdant est quitte (afa-bela).';
     if (state.ai) return state.winner === state.ai.color ? "L'IA a gagné." : 'Bravo, tu as gagné !';
+    if (online()) return state.winner === Online.myColor() ? 'Bravo, tu as gagné !' : 'Ton adversaire a gagné.';
     return (state.winner === 'w' ? 'Les Blancs' : 'Les Noirs') + ' ont gagné.';
   }
   function checkEnd() {
@@ -271,8 +276,9 @@
     var canVela = VELA_OK && !!state.winner && (!state.vela || state.winner === state.vela.winner);
     if (canVela) extra.push({ label: el('btnVela').textContent, action: function () { el('btnVela').click(); } });
     Session.endDialog({
-      key: SAVE_KEY, home: 'index.html', title: 'Partie terminée', text: resultText(), save: save,
-      onNew: function () { (state.ai ? el('btnNewAI') : el('btnNew')).click(); },
+      key: online() ? null : SAVE_KEY, home: 'index.html', title: 'Partie terminée', text: resultText(), save: save,
+      newLabel: online() ? 'Revanche' : null,
+      onNew: function () { if (online()) Online.rematch(); else (state.ai ? el('btnNewAI') : el('btnNew')).click(); },
       onReplay: openReplay, extra: extra
     });
   }
@@ -331,7 +337,7 @@
   /* ---------- Tour de l'IA ---------- */
   var aiBusy = false, aiToken = 0;
   function maybeAI() {
-    if (!aiTurn() || aiBusy || state.chain || pending) return;
+    if (!state.ai || !aiTurn() || aiBusy || state.chain || pending) return;
     aiBusy = true;
     var token = ++aiToken;
     render();
@@ -381,7 +387,7 @@
     el('scoreW').textContent = w; el('scoreB').textContent = b;
     el('label').textContent = state.ai
       ? ((window.Account && Account.pseudo && Account.pseudo()) || 'Toi') + ' (' + (state.ai.color === 'b' ? 'Blancs' : 'Noirs') + ") contre l'IA " + LEVEL_NAMES[state.ai.level]
-      : (state.label || 'Deux joueurs');
+      : (online() ? 'Partie à distance' : state.label || 'Deux joueurs');
     if (state.vela) el('label').textContent += ' · vela';
     el('opponent').value = state.ai ? state.ai.level : '';
     el('aiColor').value = state.ai ? state.ai.color : 'b';
@@ -397,11 +403,11 @@
     else if (preview) status = previewStatus();
     else if (pending) status = 'Approche ou retrait ? Choisis le groupe à capturer.';
     else if (state.chain) status = 'Chaîne en cours : continue avec ' + F.name(state.chain.piece) + ' ou arrête-toi.';
-    else if (aiTurn()) status = "L'IA réfléchit…";
+    else if (aiTurn()) status = state.ai ? "L'IA réfléchit…" : Online.waitText();
     else if (F.velaActive(state)) status = (state.turn === 'w' ? 'Blancs' : 'Noirs') + (state.turn === state.vela.winner
       ? ' : déplace un pion sans capturer, en laissant une prise.'
       : ' : prends exactement un pion.');
-    else status = 'Au tour des ' + (state.turn === 'w' ? 'Blancs' : 'Noirs') + (F.legalMoves(state).some(F.isCapture) ? ' (capture obligatoire)' : '') + '.';
+    else status = (online() ? 'À toi de jouer (' + (state.turn === 'w' ? 'Blancs' : 'Noirs') + ')' : 'Au tour des ' + (state.turn === 'w' ? 'Blancs' : 'Noirs')) + (F.legalMoves(state).some(F.isCapture) ? ' (capture obligatoire)' : '') + '.';
     el('status').textContent = status;
     el('status').className = preview && preview.ok === false && !preview.incomplete ? 'bad' : '';
     el('turnDot').className = 'dot ' + (state.turn === 'w' ? 'white' : 'black');
@@ -469,7 +475,7 @@
     if (replayView) return;
     var txt = el('moveInput').value;
     if (!txt.trim()) return;
-    if (aiTurn()) { flash("C'est au tour de l'IA."); return; }
+    if (aiTurn()) { flash(busyMsg()); return; }
     var before = F.cloneState(state);
     var r = F.playNotation(state, txt);
     if (!r.ok) { flash(r.error); return; }
@@ -540,10 +546,27 @@
     if (window.Bilan) Bilan.render(el('stats'), GAME_ID);
     window.addEventListener('jeux-account', function () { if (state) render(); });
     render();
-    function inProgress() { return !!state && !over() && (state.log.length > 0 || !!state.current); }
+    function inProgress() { return !online() && !!state && !over() && (state.log.length > 0 || !!state.current); }
+    if (window.Online) Online.init({
+      game: GAME_ID, title: 'fanorona', home: 'index.html', flash: flash, render: render,
+      turn: function () { return state.turn; }, over: over,
+      snapshot: function () { var s = JSON.parse(JSON.stringify(state)); delete s.endShown; delete s.recorded; s.ai = null; return s; },
+      fresh: function () { return freshGame(null); },
+      restore: function (snap) {
+        var before = state, s = JSON.parse(JSON.stringify(snap));
+        s.ai = null;
+        if (before && before.gameId === s.gameId) {
+          history.push(F.cloneState(before));
+          var opp = before.turn === 'w' ? 'b' : 'w';
+          lastCaptured = []; before.board.forEach(function (p, i) { if (p === opp && s.board[i] !== opp) lastCaptured.push(i); });
+        } else lastCaptured = [];
+        state = s; selected = state.chain && !Online.waiting() ? state.chain.piece : -1; pending = null; preview = null;
+        render(); checkEnd();
+      }
+    });
     function startNew() { (state.ai ? el('btnNewAI') : el('btnNew')).click(); }
     if (window.Session) {
-      Session.offerResume({ key: SAVE_KEY, inProgress: inProgress(), onNew: startNew });
+      if (!online()) Session.offerResume({ key: SAVE_KEY, inProgress: inProgress(), onNew: startNew });
       Session.bindQuit({ key: SAVE_KEY, button: el('btnQuit'), home: 'index.html', save: save, inProgress: inProgress, beforeDiscard: function () { aiToken++; aiBusy = true; } });
     }
     maybeAI();

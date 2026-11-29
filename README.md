@@ -48,18 +48,19 @@ Sans compte, tout fonctionne avec les sauvegardes du navigateur. Avec un compte 
 - les parties enregistrées et le bilan contre l'IA suivent le joueur d'un appareil à l'autre ; une partie plus récente dans le compte est proposée à la reprise ;
 - les parties commencées avant la connexion sont ajoutées au compte ;
 - le pseudo remplace « Toi » dans les jeux ;
+- **jeu à distance** au fanorona et aux échecs : on crée une invitation, on envoie le lien à un ami, et chacun joue sur son appareil (coups reçus en temps réel) ; abandon, revanche, liste des parties dans Mon compte ;
 - à la déconnexion, on peut effacer les parties et le bilan de l'appareil (appareil partagé).
 
-Les comptes reposent sur [Supabase](https://supabase.com) (authentification et base PostgreSQL). Chaque table est protégée par des règles RLS : un joueur ne lit et ne modifie que ses propres données. La clé `anon` présente dans `js/config.js` est publique par conception ; la clé `service_role` n'apparaît jamais dans le dépôt.
+Les comptes reposent sur [Supabase](https://supabase.com) (authentification et base PostgreSQL). Chaque table est protégée par des règles RLS : un joueur ne lit et ne modifie que ses propres données. Au jeu à distance, les coups passent par des fonctions PostgreSQL qui vérifient le joueur, son tour et la version de la partie. La clé `anon` présente dans `js/config.js` est publique par conception ; la clé `service_role` n'apparaît jamais dans le dépôt.
 
 Pour héberger sa propre copie :
 
 1. Créer un projet Supabase gratuit.
-2. Dans **SQL Editor**, exécuter `supabase/schema.sql` (tables `profiles`, `saved_games` et `player_stats`, règles RLS et droits d'accès).
+2. Dans **SQL Editor**, exécuter `supabase/schema.sql` (tables `profiles`, `saved_games`, `player_stats` et `rooms`, règles RLS, fonctions du jeu à distance et temps réel).
 3. Dans **Authentication > URL Configuration**, mettre l'adresse du site dans *Site URL* et *Redirect URLs*.
 4. Copier l'URL du projet et la clé `anon` (**Project Settings > API**) dans `js/config.js`. Si `js/config.js` est vide, le site fonctionne sans comptes.
 
-Fichiers : `js/account.js` (comptes et synchronisation), `compte.html` et `js/compte.js` (page Mon compte), `js/vendor/supabase.js` (supabase-js 2.119.0, licence MIT).
+Fichiers : `js/account.js` (comptes et synchronisation), `js/online.js` (jeu à distance), `compte.html` et `js/compte.js` (page Mon compte), `js/vendor/supabase.js` (supabase-js 2.119.0, licence MIT).
 
 ## Licence
 

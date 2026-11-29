@@ -8,8 +8,8 @@
 <meta name="description" content="Mode d'emploi : comment jouer au fanorona (tsivy, dimy, telo, vela), aux échecs et au domino, et comment utiliser l'interface.">
 <script src="js/theme.js?v=2"></script>
 <script src="js/config.js?v=2"></script>
-<script src="js/account.js?v=2"></script>
-<link rel="stylesheet" href="css/style.css?v=15">
+<script src="js/account.js?v=3"></script>
+<link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
 <header class="top">
@@ -19,6 +19,7 @@
 <main class="doc">
   <nav class="toc">
     <a href="#interface">L'interface</a>
+    <a href="#distance">À distance</a>
     <a href="#tsivy">Fanoron-tsivy</a>
     <a href="#vela">Le vela</a>
     <a href="#dimy">Fanoron-dimy</a>
@@ -54,13 +55,27 @@
     <ul>
       <li><strong>Quitter</strong> : propose d'enregistrer la partie et quitter, de quitter sans enregistrer, ou de rester.</li>
       <li>En revenant sur un jeu, si une partie est enregistrée, tu choisis entre <strong>Reprendre la partie</strong> et <strong>Nouvelle partie</strong>.</li>
-      <li>À la fin d'une partie (fanorona, fanoron-telo, échecs), une fenêtre propose : nouvelle partie, demander le vela (fanoron-tsivy), revoir la partie, enregistrer et quitter, quitter sans enregistrer, ou fermer pour regarder le plateau.</li>
+      <li>À la fin d'une partie (fanorona, fanoron-telo, échecs), une fenêtre propose : nouvelle partie, demander le vela (fanoron-tsivy), revoir la partie, quitter, ou fermer (×) pour regarder le plateau.</li>
       <li><strong>Revoir la partie</strong> rejoue la partie sur le plateau, coup par coup ou en lecture automatique. Le bouton est aussi disponible pendant la partie.</li>
       <li>Au domino, à la fin de chaque manche : manche suivante, revoir la manche (pas à pas ou en lecture automatique), enregistrer et quitter, ou quitter sans enregistrer. Pendant la manche suivante, « Revoir la manche précédente » reste disponible.</li>
     </ul>
     <h3>Joueurs</h3>
     <p>Chaque joueur a un avatar : une silhouette pour les personnes, un petit robot pour l'IA (plus il est foncé, plus l'IA est forte). Le joueur dont c'est le tour est encadré.</p>
     <p class="hint">La partie en cours et ton bilan contre l'IA sont enregistrés dans ton navigateur : tu retrouves tout en revenant sur la page.</p>
+  </section>
+
+  <section id="distance" class="card">
+    <h2>Compte et jeu à distance</h2>
+    <h3>Mon compte</h3>
+    <p>Le compte est facultatif. Connecté, tu retrouves tes parties enregistrées et ton bilan contre l'IA sur tous tes appareils, et ton pseudo s'affiche dans les jeux. Sur un appareil partagé, choisis « Se déconnecter et effacer cet appareil ».</p>
+    <h3>Jouer contre un ami à distance</h3>
+    <ul>
+      <li>Disponible au fanorona (tsivy, dimy, telo) et aux échecs. Les deux joueurs doivent avoir un compte.</li>
+      <li>Dans le jeu, clique sur <strong>Jouer à distance</strong>, choisis ta couleur, puis <strong>Créer l'invitation</strong>. Envoie le lien à ton ami (message, WhatsApp, e-mail…).</li>
+      <li>Dès que ton ami ouvre le lien, la partie commence. Chacun joue sur son appareil ; les coups de l'autre apparaissent tout seuls.</li>
+      <li>Pendant la partie : <strong>Abandonner</strong> ou <strong>Quitter la salle</strong> (la partie reste disponible : tu la rouvres depuis <strong>Mon compte</strong>, rubrique « Mes parties à distance »). En fin de partie : <strong>Revanche</strong>.</li>
+      <li>Une partie à distance ne remplace pas la partie enregistrée sur ton appareil : en quittant la salle, tu la retrouves.</li>
+    </ul>
   </section>
 
   <section id="tsivy" class="card">

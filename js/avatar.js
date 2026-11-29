@@ -39,6 +39,7 @@
 
   /* Joueurs d'un jeu à deux selon le mode (ai = { color, level } ou null). */
   function duel(ai) {
+    if (!ai && root.Online && Online.active()) return Online.duel();
     var L = { facile: 'IA facile', intermediaire: 'IA intermédiaire', avance: 'IA avancée' };
     if (!ai) return [{ name: 'Joueur 1', kind: 'human', color: 'w' }, { name: 'Joueur 2', kind: 'human', color: 'b' }];
     var me = { name: (root.Account && Account.pseudo && Account.pseudo()) || 'Toi', kind: 'human', color: ai.color === 'w' ? 'b' : 'w' };

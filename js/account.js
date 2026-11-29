@@ -215,6 +215,7 @@
     GAMES: GAMES, ROOT: ROOT,
     configured: function () { return configured; },
     ready: whenReady, onChange: function (f) { listeners.push(f); },
+    client: function () { return client; },
     user: function () { return user; }, pseudo: function () { return pseudo; },
     signUp: signUp, signIn: signIn, signOut: signOut, resetPassword: resetPassword, setPassword: setPassword, setPseudo: setPseudo,
     saveGame: saveGame, listGames: listGames, loadGame: loadGame, deleteGame: deleteGame,

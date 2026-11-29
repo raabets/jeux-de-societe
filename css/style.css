@@ -361,3 +361,16 @@ body.replaying .board-wrap > .actions, body.replaying #choice { display: none; }
 .logout-box { border: 1px solid var(--border); background: var(--bg); border-radius: 12px; padding: 12px 14px; margin: 4px 0 12px; font-size: .92rem; }
 .logout-box p { margin: 0 0 8px; color: var(--muted); }
 .logout-box .row { margin-top: 0; align-items: center; }
+
+/* Jeu à distance */
+.online-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; margin: 0 0 10px; }
+.online-bar[hidden] { display: none; }
+.online-bar .on-text { flex: 1 1 220px; font-size: .92rem; }
+.online-bar .btn { padding: 6px 12px; font-size: .88rem; }
+.on-dot { width: 10px; height: 10px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,.2); flex: none; }
+.on-dot.wait { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,.2); animation: onpulse 1.4s ease-in-out infinite; }
+.on-dot.off { background: var(--capture); box-shadow: none; }
+@keyframes onpulse { 50% { opacity: .35; } }
+.on-pick label { margin-right: 14px; white-space: nowrap; }
+.online-mode .opp, .online-mode .level-hint, .online-mode #btnUndo, .online-mode #btnHint, .online-mode #btnNewAI, .online-mode #btnNew,
+.online-mode #btnImport, .online-mode #btnOnline { display: none !important; }

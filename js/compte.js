@@ -19,17 +19,59 @@
     return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' à ' + pad(d.getHours()) + 'h' + pad(d.getMinutes());
   }
 
+  /* Retour vers une partie à distance après la connexion (adresse vérifiée : pages du site uniquement). */
+  function retour() {
+    var m = location.search.match(/[?&]retour=([^&]+)/), r = m ? decodeURIComponent(m[1]) : '';
+    return /^(fanorona\/(tsivy|dimy|telo)\.html|echecs\/index\.html)(\?salle=[0-9a-f-]{36})?$/i.test(r) ? r : '';
+  }
   function render() {
     if (!Account.configured()) { show('notConfigured'); return; }
     if (recovering) { show('recovery'); return; }
     var u = Account.user();
-    if (!u) { show('loggedOut'); return; }
+    if (!u) { show('loggedOut'); if (retour() && !el('authMsg').textContent) msg('authMsg', 'Connecte-toi ou crée un compte pour rejoindre la partie à distance.', true); return; }
+    if (retour()) { location.replace(retour()); return; }
     show('loggedIn');
     el('hello').textContent = 'Bonjour ' + Account.pseudo();
     el('profEmail').textContent = u.email;
     el('profAvatar').innerHTML = window.Avatar ? Avatar.svg('human', 0, null, 48) : '';
     el('pseudoForm').pseudo.value = Account.pseudo();
     loadGames();
+    loadRooms();
+  }
+
+  var ROOM_GAMES = {
+    'fanorona-tsivy': { name: 'Fanoron-tsivy', url: 'fanorona/tsivy.html' },
+    'fanorona-dimy': { name: 'Fanoron-dimy', url: 'fanorona/dimy.html' },
+    'fanorona-telo': { name: 'Fanoron-telo', url: 'fanorona/telo.html' },
+    'echecs': { name: 'Échecs', url: 'echecs/index.html' }
+  };
+  function loadRooms() {
+    var box = el('rooms'), c = Account.client && Account.client(), me = Account.user();
+    if (!box || !c || !me) return;
+    box.innerHTML = '<p class="muted">Chargement…</p>';
+    c.from('rooms').select('id, game, host, host_name, guest_name, status, updated_at').order('updated_at', { ascending: false }).limit(20).then(function (r) {
+      if (r.error) throw r.error;
+      var rows = r.data || [];
+      if (!rows.length) { box.innerHTML = '<p class="muted">Aucune partie à distance pour l’instant.</p>'; return; }
+      box.innerHTML = '';
+      rows.forEach(function (x) {
+        var g = ROOM_GAMES[x.game] || { name: x.game, url: 'index.html' }, host = x.host === me.id;
+        var opp = host ? (x.guest_name || (x.status === 'waiting' ? 'invitation pas encore acceptée' : 'adversaire')) : (x.host_name || 'adversaire');
+        var st = { waiting: 'en attente', playing: 'en cours', over: 'terminée' }[x.status] || x.status;
+        var row = document.createElement('div');
+        row.className = 'saved-row';
+        row.innerHTML = '<div><strong></strong><p class="muted"></p></div><div class="row"><a class="btn primary">Ouvrir</a>' + (host ? '<button class="btn danger" data-a="del">Supprimer</button>' : '') + '</div>';
+        row.querySelector('strong').textContent = g.name + ' contre ' + opp;
+        row.querySelector('p').textContent = st + ' · ' + when(x.updated_at);
+        row.querySelector('a').href = g.url + '?salle=' + x.id;
+        var del = row.querySelector('[data-a=del]');
+        if (del) del.addEventListener('click', function () {
+          if (!del.dataset.confirm) { del.dataset.confirm = '1'; del.textContent = 'Confirmer'; return; }
+          c.from('rooms').delete().eq('id', x.id).then(function (d) { if (d.error) msg('profMsg', Account.error(d.error)); loadRooms(); });
+        });
+        box.appendChild(row);
+      });
+    }).catch(function (e) { box.innerHTML = ''; var p = document.createElement('p'); p.className = 'form-msg bad'; p.textContent = Account.error(e); box.appendChild(p); });
   }
 
   function loadGames() {

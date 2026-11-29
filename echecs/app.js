@@ -11,6 +11,7 @@
   var el = function (id) { return document.getElementById(id); };
 
   function save() {
+    if (online()) return;
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         moves: game.history({ verbose: true }).map(function (m) { return { from: m.from, to: m.to, promotion: m.promotion }; }),
@@ -20,6 +21,7 @@
     if (window.Session) Session.stamp(SAVE_KEY, (ai ? "contre l'IA " + LEVEL_NAMES[ai.level] : 'à deux') + ', ' + Math.ceil(game.history().length / 2) + ' coups joués');
   }
   function load() {
+    if (window.Online && Online.param()) { ai = null; return; }
     try {
       var d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
       if (!d) return;
@@ -29,7 +31,10 @@
     } catch (e) { game = new Chess(); }
   }
 
-  function aiTurn() { return !!(ai && game.turn() === ai.color && !game.game_over()); }
+  function aiTurn() { return !!((ai && game.turn() === ai.color && !game.game_over()) || online() && Online.waiting()); }
+  function online() { return !!(window.Online && Online.active()); }
+  function busyMsg() { return online() ? Online.waitText() : "C'est au tour de l'IA."; }
+  var gameId = Date.now(), flipSet = false;
   function toFrench(san) { return san.replace(/[KQRBN]/g, function (c) { return FR[c]; }); }
 
   var flashTimer;
@@ -50,6 +55,7 @@
 
   function render() {
     var G = replay ? replay.game : game;
+    if (!flipSet && online() && Online.myColor()) { flipped = Online.myColor() === 'b'; flipSet = true; }
     if (window.Avatar) Avatar.strip(el('players'), Avatar.duel(ai), G.turn());
     var board = el('cboard');
     board.innerHTML = '';
@@ -86,18 +92,18 @@
     var turnName = game.turn() === 'w' ? 'Blancs' : 'Noirs', status;
     if (game.in_checkmate()) {
       var winner = game.turn() === 'w' ? 'b' : 'w';
-      status = 'Échec et mat. ' + (ai ? (winner === ai.color ? "L'IA gagne." : 'Bravo, tu as gagné !') : 'Les ' + (winner === 'w' ? 'Blancs' : 'Noirs') + ' gagnent.');
+      status = 'Échec et mat. ' + (online() ? (winner === Online.myColor() ? 'Bravo, tu as gagné !' : 'Ton adversaire gagne.') : ai ? (winner === ai.color ? "L'IA gagne." : 'Bravo, tu as gagné !') : 'Les ' + (winner === 'w' ? 'Blancs' : 'Noirs') + ' gagnent.');
     } else if (game.in_stalemate()) status = 'Pat : partie nulle.';
     else if (game.in_threefold_repetition()) status = 'Nulle par triple répétition.';
     else if (game.insufficient_material()) status = 'Nulle : matériel insuffisant.';
     else if (game.in_draw()) status = 'Nulle (règle des 50 coups).';
-    else if (aiTurn()) status = "L'IA réfléchit…";
-    else status = 'Aux ' + turnName + ' de jouer' + (game.in_check() ? ' : échec !' : '.');
+    else if (aiTurn()) status = ai ? "L'IA réfléchit…" : Online.waitText();
+    else status = (online() ? 'À toi de jouer (' + turnName + ')' : 'Aux ' + turnName + ' de jouer') + (game.in_check() ? ' : échec !' : '.');
     if (replay) status = 'Relecture : aux ' + (G.turn() === 'w' ? 'Blancs' : 'Noirs') + ' de jouer' + (G.in_check() ? ', échec' : '') + '.';
     el('status').textContent = status;
     el('turnDot').className = 'dot ' + (game.turn() === 'w' ? 'white' : 'black');
 
-    el('label').textContent = ai ? ((window.Account && Account.pseudo && Account.pseudo()) || 'Toi') + ' (' + (ai.color === 'b' ? 'Blancs' : 'Noirs') + ") contre l'IA " + LEVEL_NAMES[ai.level] : 'Deux joueurs';
+    el('label').textContent = ai ? ((window.Account && Account.pseudo && Account.pseudo()) || 'Toi') + ' (' + (ai.color === 'b' ? 'Blancs' : 'Noirs') + ") contre l'IA " + LEVEL_NAMES[ai.level] : (online() ? 'Partie à distance' : 'Deux joueurs');
     el('opponent').value = ai ? ai.level : '';
     el('aiColor').value = ai ? ai.color : 'b';
     el('aiColor').disabled = !ai;
@@ -144,13 +150,13 @@
     selected = null; promoPending = null;
     after();
   }
-  function after() { hint = null; if (!game.game_over()) endShown = false; recordIfOver(); save(); render(); checkEnd(); maybeAI(); }
+  function after() { hint = null; if (!game.game_over()) endShown = false; recordIfOver(); if (window.Online) Online.changed(); save(); render(); checkEnd(); maybeAI(); }
 
   /* ---------- Fin de partie et relecture ---------- */
   function resultText() {
     if (game.in_checkmate()) {
       var winner = game.turn() === 'w' ? 'b' : 'w';
-      return 'Échec et mat. ' + (ai ? (winner === ai.color ? "L'IA gagne." : 'Bravo, tu as gagné !') : 'Les ' + (winner === 'w' ? 'Blancs' : 'Noirs') + ' gagnent.');
+      return 'Échec et mat. ' + (online() ? (winner === Online.myColor() ? 'Bravo, tu as gagné !' : 'Ton adversaire gagne.') : ai ? (winner === ai.color ? "L'IA gagne." : 'Bravo, tu as gagné !') : 'Les ' + (winner === 'w' ? 'Blancs' : 'Noirs') + ' gagnent.');
     }
     if (game.in_stalemate()) return 'Pat : partie nulle.';
     if (game.in_threefold_repetition()) return 'Nulle par triple répétition.';
@@ -160,8 +166,9 @@
   function checkEnd() {
     if (!game.game_over() || endShown || replay || !window.Session) return;
     endShown = true; save();
-    Session.endDialog({ key: SAVE_KEY, home: '../index.html', title: 'Partie terminée', text: resultText(), save: save,
-      onNew: function () { el(ai ? 'btnNewAI' : 'btnNew').click(); }, onReplay: openReplay });
+    Session.endDialog({ key: online() ? null : SAVE_KEY, home: '../index.html', title: 'Partie terminée', text: resultText(), save: save,
+      newLabel: online() ? 'Revanche' : null,
+      onNew: function () { if (online()) Online.rematch(); else el(ai ? 'btnNewAI' : 'btnNew').click(); }, onReplay: openReplay });
   }
   function openReplay() {
     if (!window.Replay) return;
@@ -211,7 +218,7 @@
   }
 
   function maybeAI() {
-    if (!aiTurn() || aiBusy) return;
+    if (!ai || !aiTurn() || aiBusy) return;
     aiBusy = true; var token = ++aiToken;
     render();
     setTimeout(function () {
@@ -236,7 +243,7 @@
     var sq = sqAt(e.clientX, e.clientY);
     if (!sq || promoPending) return;
     if (game.game_over()) return;
-    if (aiTurn()) { flash("C'est au tour de l'IA."); return; }
+    if (aiTurn()) { flash(busyMsg()); return; }
     var p = game.get(sq);
     if (selected && sq !== selected && (!p || p.color !== game.turn())) {
       if (!tryMove(selected, sq)) { selected = null; render(); }
@@ -281,7 +288,7 @@
   /* ---------- Saisie au clavier ---------- */
   function playTyped() {
     if (replay) return;
-    if (aiTurn()) { flash("C'est au tour de l'IA."); return; }
+    if (aiTurn()) { flash(busyMsg()); return; }
     var txt = el('moveInput').value.trim();
     if (!txt) return;
     var m = txt.toLowerCase().match(/^([a-h][1-8])\s*[-x ]?\s*([a-h][1-8])\s*=?([qrbndtfc])?$/);
@@ -356,9 +363,24 @@
     if (window.Bilan) Bilan.render(el('stats'), 'echecs');
     window.addEventListener('jeux-account', function () { render(); });
     render();
-    function inProgress() { return !game.game_over() && game.history().length > 0; }
+    function inProgress() { return !online() && !game.game_over() && game.history().length > 0; }
+    function moveList() { return game.history({ verbose: true }).map(function (m) { return { from: m.from, to: m.to, promotion: m.promotion }; }); }
+    if (window.Online) Online.init({
+      game: 'echecs', title: 'échecs', home: '../index.html', flash: flash, render: render,
+      turn: function () { return game.turn(); }, over: function () { return game.game_over(); },
+      snapshot: function () { return { g: gameId, moves: moveList() }; },
+      fresh: function () { return { g: Date.now(), moves: [] }; },
+      restore: function (snap) {
+        var g = new Chess();
+        (snap.moves || []).forEach(function (m) { g.move(m); });
+        if (snap.g !== gameId) endShown = false;
+        gameId = snap.g; game = g; ai = null; aiToken++; aiBusy = false; selected = null; promoPending = null; hint = null;
+        if (!game.game_over()) endShown = false;
+        render(); checkEnd();
+      }
+    });
     if (window.Session) {
-      Session.offerResume({ key: SAVE_KEY, inProgress: inProgress(), onNew: function () { newGame(!!ai); } });
+      if (!online()) Session.offerResume({ key: SAVE_KEY, inProgress: inProgress(), onNew: function () { newGame(!!ai); } });
       Session.bindQuit({ key: SAVE_KEY, button: el('btnQuit'), home: '../index.html', save: save, inProgress: inProgress, beforeDiscard: function () { aiToken++; aiBusy = true; } });
     }
     maybeAI();

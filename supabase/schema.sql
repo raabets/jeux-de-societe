@@ -59,3 +59,9 @@ create policy "modifier ses parties" on public.saved_games
 drop policy if exists "supprimer ses parties" on public.saved_games;
 create policy "supprimer ses parties" on public.saved_games
   for delete to authenticated using ((select auth.uid()) = user_id);
+
+-- Accès par l'API : le projet n'ouvre pas les nouvelles tables automatiquement.
+-- Les règles RLS ci-dessus limitent ensuite chaque joueur à ses propres lignes.
+grant usage on schema public to anon, authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.saved_games to authenticated;

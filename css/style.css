@@ -204,3 +204,53 @@ table.stats th, table.stats td { padding: 4px 4px; text-align: right; border-bot
 table.stats th:first-child, table.stats td:first-child { text-align: left; }
 table.stats th { color: var(--muted); font-weight: 600; font-size: .8rem; }
 .linkbtn { font: inherit; font-size: .82rem; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; padding: 6px 0 0; }
+
+/* Domino */
+.tile rect { fill: var(--card); stroke: var(--wood-line); stroke-width: 2; }
+.tile line { stroke: var(--wood-line); stroke-width: 2; }
+.tile .pips circle { fill: var(--ink); }
+.tile.back rect { fill: var(--accent); stroke: var(--accent); opacity: .85; }
+.tile.h { width: 64px; height: 32px; }
+.tile.v { width: 32px; height: 64px; }
+.tile.small { width: 22px; height: 44px; }
+.opponents { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.opp-card { flex: 1 1 180px; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; background: var(--bg); }
+.opp-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--soft); }
+.opp-name { font-weight: 650; font-size: .92rem; }
+.opp-meta { font-size: .82rem; color: var(--muted); margin-top: 4px; }
+.backs { display: flex; gap: 3px; margin-top: 6px; flex-wrap: wrap; }
+.backs .tile.v { width: 14px; height: 28px; }
+.table-area { display: flex; align-items: stretch; gap: 8px; min-height: 120px; background: var(--wood); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+.line { flex: 1; display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 3px; min-width: 0; }
+.line .empty { margin: auto; }
+.line .tile.endL rect, .line .tile.endR rect { stroke: var(--accent); stroke-width: 3; }
+.drop { flex: 0 0 82px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: .82rem; font-weight: 600;
+  color: var(--accent); border: 2px dashed var(--accent); border-radius: 12px; cursor: pointer; background: var(--card); padding: 6px; }
+.drop:hover, .drop.over { background: var(--soft); }
+.table-info { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: .85rem; color: var(--muted); margin: 6px 4px 12px; }
+.me { border-top: 1px solid var(--border); padding-top: 12px; }
+.me-head { margin-bottom: 8px; font-size: .95rem; }
+.muted { color: var(--muted); font-size: .88rem; }
+.hand { display: flex; flex-wrap: wrap; gap: 8px; min-height: 70px; }
+.hand .tile.v { width: 40px; height: 80px; }
+.tile-btn { padding: 0; border: 0; background: none; border-radius: 9px; cursor: pointer; opacity: .45; transition: transform .12s, opacity .12s; touch-action: none; }
+.tile-btn.ok { opacity: 1; }
+.tile-btn.ok:hover { transform: translateY(-4px); }
+.tile-btn.sel { transform: translateY(-8px); }
+.tile-btn.sel .tile rect, .tile-btn.hint .tile rect { stroke: var(--accent); stroke-width: 4; }
+.tile-btn.hint { outline: 3px dashed var(--approach); outline-offset: 3px; }
+.drag-tile { position: fixed; pointer-events: none; z-index: 60; filter: drop-shadow(0 8px 10px rgba(0,0,0,.3)); }
+.drag-tile .tile.v { width: 44px; height: 88px; }
+.overlay { position: fixed; inset: 0; z-index: 40; background: rgba(11, 18, 32, .55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.overlay-card { background: var(--card); color: var(--ink); border: 1px solid var(--border); border-radius: 16px; padding: 20px; max-width: 420px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,.25); max-height: 92vh; overflow-y: auto; }
+.overlay-card.wide { max-width: 620px; }
+.overlay-card h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.overlay-card h3 { font-size: .95rem; margin: 16px 0 6px; color: var(--muted); }
+.setup-grid, .seats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.setup label, .seats label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--muted); }
+.res-hands { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.res-row { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: .9rem; }
+.res-tiles { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.log.plain { font-family: inherit; font-size: .88rem; }
+.log li.sys { color: var(--accent); font-weight: 600; }
+table.stats tr.now td { color: var(--accent); font-weight: 650; }

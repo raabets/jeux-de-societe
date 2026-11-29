@@ -31,6 +31,13 @@ Le moteur (`engine.js`, plateaux 9 x 5 et 5 x 5), l'IA (`ai.js`) et le fanoron-t
 
 La génération des coups légaux utilise [chess.js](https://github.com/jhlywa/chess.js) 0.10.3 (licence BSD, voir `echecs/chess.js-LICENSE.txt`), avec un petit accès rapide ajouté pour l'IA.
 
+## Domino (`domino/`)
+
+- Double-six (28 dominos), de 2 à 4 joueurs : chaque place est un ami sur le même appareil (la main est cachée entre deux tours) ou une IA à trois niveaux.
+- Jeu bloqué ou avec pioche, 5 ou 7 dominos par joueur, partie en manches jusqu'à 90, 120, 160 ou 180 points.
+- Le joueur au double le plus fort commence, avec le domino de son choix. Celui qui vide sa main marque les points restant chez les autres ; en jeu bloqué, le plus petit total gagne (personne ne marque en cas d'égalité).
+- Moteur et IA dans `domino/domino.js`, testables avec Node.
+
 ## Licence
 
 MIT, voir le fichier `LICENSE`.

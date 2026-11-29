@@ -5,16 +5,16 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232563eb%22/%3E%3Cg%20stroke%3D%22%23dcebfa%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%2020h40M12%2044h40M12%2020v24M32%2020v24M52%2020v24M12%2020l20%2024M32%2020%2012%2044M32%2020l20%2024M52%2020%2032%2044%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2244%22%20r%3D%227%22%20fill%3D%22%23fbfaf6%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2220%22%20r%3D%227%22%20fill%3D%22%232c2c2a%22%20stroke%3D%22%23dcebfa%22%20stroke-width%3D%222%22/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jeux de société</title>
-<meta name="description" content="Jeux de société jouables dans le navigateur : fanorona (tsivy, dimy, telo) et échecs, contre une IA ou à deux.">
+<meta name="description" content="Jeux de société jouables dans le navigateur : fanorona (tsivy, dimy, telo), échecs et domino, contre une IA ou entre amis.">
 <script src="js/theme.js?v=1"></script>
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 <header class="top">
   <h1>Jeux de société</h1>
 </header>
 <main class="hub">
-  <p class="intro">Des jeux de plateau à jouer dans le navigateur, contre une IA à trois niveaux ou à deux sur le même appareil. Nouveau venu ? Lis le <a href="regles.html">mode d'emploi</a>.</p>
+  <p class="intro">Des jeux de plateau à jouer dans le navigateur, contre une IA à trois niveaux ou entre amis sur le même appareil. Nouveau venu ? Lis le <a href="regles.html">mode d'emploi</a>.</p>
   <div class="cards">
     <a class="game-card" href="fanorona/index.html">
       <svg class="mini" viewBox="0 0 268 148" aria-hidden="true">
@@ -31,9 +31,19 @@
       <p>Tous les coups légaux (roque, prise en passant, promotion), échec et mat, nulles, et une IA à trois niveaux.</p>
       <span class="tag">Disponible</span>
     </a>
+    <a class="game-card" href="domino/index.html">
+      <svg class="mini" viewBox="0 0 200 100" aria-hidden="true">
+        <g class="tile"><rect x="30" y="20" width="120" height="60" rx="10"/><line x1="90" y1="28" x2="90" y2="72"/></g>
+        <g class="tile pips"><circle cx="50" cy="35" r="6"/><circle cx="70" cy="65" r="6"/><circle cx="60" cy="50" r="6"/>
+        <circle cx="110" cy="35" r="6"/><circle cx="130" cy="35" r="6"/><circle cx="110" cy="65" r="6"/><circle cx="130" cy="65" r="6"/><circle cx="110" cy="50" r="6"/><circle cx="130" cy="50" r="6"/></g>
+      </svg>
+      <h2>Domino</h2>
+      <p>Le double-six à 28 dominos, de 2 à 4 joueurs, entre amis ou contre l'IA. Jeu bloqué ou avec pioche, 5 ou 7 dominos, manches jusqu'à 90, 120, 160 ou 180 points.</p>
+      <span class="tag">Nouveau</span>
+    </a>
     <a class="game-card" href="regles.html">
       <h2>Mode d'emploi</h2>
-      <p>Les règles de chaque jeu (fanoron-tsivy, vela, fanoron-dimy, fanoron-telo, échecs) et le fonctionnement de l'interface.</p>
+      <p>Les règles de chaque jeu (fanoron-tsivy, vela, fanoron-dimy, fanoron-telo, échecs, domino) et le fonctionnement de l'interface.</p>
       <span class="tag">À lire d'abord</span>
     </a>
   </div>

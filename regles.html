@@ -5,9 +5,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232563eb%22/%3E%3Cg%20stroke%3D%22%23dcebfa%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%2020h40M12%2044h40M12%2020v24M32%2020v24M52%2020v24M12%2020l20%2024M32%2020%2012%2044M32%2020l20%2024M52%2020%2032%2044%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2244%22%20r%3D%227%22%20fill%3D%22%23fbfaf6%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2220%22%20r%3D%227%22%20fill%3D%22%232c2c2a%22%20stroke%3D%22%23dcebfa%22%20stroke-width%3D%222%22/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mode d'emploi | Jeux de société</title>
-<meta name="description" content="Mode d'emploi : comment jouer au fanorona (tsivy, dimy, telo, vela) et aux échecs, et comment utiliser l'interface.">
+<meta name="description" content="Mode d'emploi : comment jouer au fanorona (tsivy, dimy, telo, vela), aux échecs et au domino, et comment utiliser l'interface.">
 <script src="js/theme.js?v=1"></script>
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 <header class="top">
@@ -22,6 +22,7 @@
     <a href="#dimy">Fanoron-dimy</a>
     <a href="#telo">Fanoron-telo</a>
     <a href="#echecs">Échecs</a>
+    <a href="#domino">Domino</a>
   </nav>
 
   <section id="interface" class="card">
@@ -117,6 +118,31 @@
       <li>Saisie : <code>e2-e4</code> (de case à case), ou la notation courante : <code>e4</code>, <code>Cf3</code>. Lettres françaises : R roi, D dame, T tour, F fou, C cavalier. La notation anglaise (<code>Nf3</code>) marche aussi.</li>
       <li>« Copier la partie » donne la partie au format PGN, lisible par les logiciels d'échecs.</li>
     </ul>
+  </section>
+  <section id="domino" class="card">
+    <h2>Domino</h2>
+    <p>Le jeu double-six : 28 dominos, de 0|0 à 6|6. De 2 à 4 joueurs ; chaque place est un ami sur le même appareil ou une IA (facile, intermédiaire ou avancée).</p>
+    <h3>Mise en place</h3>
+    <ul>
+      <li>Choisis le nombre de joueurs, le type de jeu (bloqué ou avec pioche), 5 ou 7 dominos par joueur, et le score à atteindre : 90, 120, 160 ou 180 points.</li>
+      <li>À 4 joueurs avec 7 dominos, les 28 dominos sont distribués : il n'y a pas de pioche.</li>
+      <li>En jeu bloqué, les dominos non distribués sont écartés, face cachée.</li>
+    </ul>
+    <h3>Déroulement d'une manche</h3>
+    <ul>
+      <li>Celui qui a le double le plus fort commence (sinon le domino le plus fort). Il n'est pas obligé de jouer ce double : il pose le domino de son choix.</li>
+      <li>À son tour, on pose un domino dont un côté a la même valeur qu'un des deux bouts de la chaîne. Clique le domino : s'il ne va que d'un côté, il se pose tout seul ; sinon, choisis « Poser à gauche » ou « Poser à droite ». Tu peux aussi le glisser sur la chaîne.</li>
+      <li><strong>Jeu bloqué</strong> : si aucun domino ne se pose, on passe.</li>
+      <li><strong>Avec pioche</strong> : si aucun domino ne se pose, on pioche jusqu'à pouvoir poser ; quand la pioche est vide, on passe.</li>
+    </ul>
+    <h3>Points</h3>
+    <ul>
+      <li>Celui qui pose son dernier domino gagne la manche et marque la somme des points restant dans les mains des autres.</li>
+      <li>Si plus personne ne peut jouer, celui qui a le moins de points en main gagne la manche et marque les points des autres. En cas d'égalité, personne ne marque.</li>
+      <li>Le premier qui atteint le score choisi gagne la partie.</li>
+    </ul>
+    <h3>Entre amis sur un seul appareil</h3>
+    <p>Quand c'est au tour d'un autre joueur humain, un écran cache la main : passe l'appareil, puis touche « Voir ma main ».</p>
   </section>
 </main>
 <footer>Tsilavo Rakotondramanga</footer>

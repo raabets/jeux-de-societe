@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232563eb%22/%3E%3Cg%20stroke%3D%22%23dcebfa%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%2020h40M12%2044h40M12%2020v24M32%2020v24M52%2020v24M12%2020l20%2024M32%2020%2012%2044M32%2020l20%2024M52%2020%2032%2044%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2244%22%20r%3D%227%22%20fill%3D%22%23fbfaf6%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2220%22%20r%3D%227%22%20fill%3D%22%232c2c2a%22%20stroke%3D%22%23dcebfa%22%20stroke-width%3D%222%22/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domino | Jeux de société</title>
+<meta name="description" content="Domino double-six à 2, 3 ou 4 joueurs, entre amis ou contre l'IA : jeu bloqué ou avec pioche.">
+<script src="../js/theme.js?v=1"></script>
+<link rel="stylesheet" href="../css/style.css?v=7">
+</head>
+<body>
+<header class="top">
+  <nav class="crumbs"><a href="../index.html">Jeux de société</a> <span>›</span></nav>
+  <h1>Domino</h1>
+</header>
+
+<main class="game domino">
+  <section class="board-wrap">
+    <div class="bar">
+      <span id="status">Chargement…</span>
+    </div>
+    <div id="opponents" class="opponents"></div>
+
+    <div class="table-area">
+      <div id="dropL" class="drop" hidden>Poser à gauche</div>
+      <div id="line" class="line" aria-label="Dominos posés"></div>
+      <div id="dropR" class="drop" hidden>Poser à droite</div>
+    </div>
+    <div class="table-info"><span id="ends"></span><span id="stockInfo"></span></div>
+
+    <div class="me">
+      <div class="me-head"><strong id="meName">Ta main</strong> <span id="meInfo" class="muted"></span></div>
+      <div id="hand" class="hand"></div>
+    </div>
+
+    <div class="actions">
+      <button id="btnDraw" class="btn primary" hidden>Piocher</button>
+      <button id="btnPass" class="btn primary" hidden>Passer</button>
+      <button id="btnHint" class="btn">Indice</button>
+      <button id="btnSetup" class="btn">Nouvelle partie</button>
+    </div>
+    <div id="flash" class="flash" hidden></div>
+
+    <div id="cover" class="overlay" hidden>
+      <div class="overlay-card">
+        <p id="coverText"></p>
+        <button id="btnReveal" class="btn primary">Voir ma main</button>
+      </div>
+    </div>
+
+    <div id="result" class="overlay" hidden>
+      <div class="overlay-card wide">
+        <h2 id="resTitle"></h2>
+        <p id="resText"></p>
+        <div id="resHands" class="res-hands"></div>
+        <div class="actions"><button id="btnNext" class="btn primary">Manche suivante</button></div>
+      </div>
+    </div>
+
+    <div id="setup" class="overlay" hidden>
+      <form id="setupForm" class="overlay-card wide setup">
+        <h2>Nouvelle partie de domino</h2>
+        <div class="setup-grid">
+          <label>Nombre de joueurs
+            <select id="nPlayers">
+              <option value="2">2 joueurs</option>
+              <option value="3">3 joueurs</option>
+              <option value="4">4 joueurs</option>
+            </select>
+          </label>
+          <label>Type de jeu
+            <select id="mode">
+              <option value="bloque">Jeu bloqué</option>
+              <option value="pioche">Avec pioche</option>
+            </select>
+          </label>
+          <label>Dominos par joueur
+            <select id="handSize">
+              <option value="7">7 dominos</option>
+              <option value="5">5 dominos</option>
+            </select>
+          </label>
+          <label>Score à atteindre
+            <select id="target">
+              <option value="90">90 points</option>
+              <option value="120" selected>120 points</option>
+              <option value="160">160 points</option>
+              <option value="180">180 points</option>
+            </select>
+          </label>
+        </div>
+        <h3>Joueurs</h3>
+        <div id="seats" class="seats"></div>
+        <p class="hint">Le joueur 1, c'est toi. Choisis pour chaque autre place un ami (sur le même appareil, la main est cachée entre deux tours) ou une IA.</p>
+        <div class="actions">
+          <button type="submit" class="btn primary">Commencer</button>
+          <button type="button" id="btnCancelSetup" class="btn">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <h2>Scores</h2>
+      <table id="scores" class="stats"></table>
+      <p id="matchInfo" class="hint"></p>
+    </div>
+    <div class="card">
+      <h2>Déroulement</h2>
+      <ol id="log" class="log plain"></ol>
+    </div>
+    <div class="card">
+      <h2>Bilan contre l'IA</h2>
+      <div id="stats"></div>
+    </div>
+    <details class="card rules">
+      <summary>Règles en bref</summary>
+      <ul>
+        <li>28 dominos (double-six). Chacun reçoit 5 ou 7 dominos.</li>
+        <li>Celui qui a le double le plus fort commence, avec le domino de son choix.</li>
+        <li>À son tour, on pose un domino dont un côté a la même valeur qu'un des deux bouts de la chaîne.</li>
+        <li>Jeu bloqué : si on ne peut pas poser, on passe. Avec pioche : on pioche jusqu'à pouvoir poser ; si la pioche est vide, on passe.</li>
+        <li>Celui qui pose son dernier domino gagne la manche et marque les points restant dans les mains des autres.</li>
+        <li>Si plus personne ne peut jouer, celui qui a le moins de points en main gagne et marque les points des autres (personne ne marque en cas d'égalité).</li>
+        <li>La partie se joue en plusieurs manches, jusqu'au score choisi.</li>
+      </ul>
+      <a class="more" href="../regles.html#domino">Mode d'emploi complet</a>
+    </details>
+  </aside>
+</main>
+
+<script src="../js/stats.js?v=1"></script>
+<script src="domino.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

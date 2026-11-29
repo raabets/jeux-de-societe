@@ -46,7 +46,6 @@
       var raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
         var d = JSON.parse(raw); history = d.history || [];
-        if (d.state && /Claude/.test(d.state.label || '')) d.state.label = '';
         return d.state;
       }
     } catch (e) { }

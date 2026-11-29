@@ -2,7 +2,8 @@
    Dépend de engine.js (window.Fanorona ou require). */
 (function (root) {
   'use strict';
-  var F = (typeof module !== 'undefined' && module.exports) ? require('./engine.js') : root.Fanorona;
+  var DEFAULT = (typeof module !== 'undefined' && module.exports) ? require('./engine.js') : root.Fanorona;
+  var F = DEFAULT; // moteur courant (changé par choose selon la taille du plateau)
 
   /* Tous les tours complets possibles (une chaîne peut s'arrêter à chaque étape). */
   function turns(s) {
@@ -71,7 +72,8 @@
   };
 
   /* Choisit le tour de l'IA. Renvoie l'état après son tour. */
-  function choose(state, level) {
+  function choose(state, level, engine) {
+    F = engine || DEFAULT;
     var me = state.turn;
     var ts = shuffle(turns(state));
     if (!ts.length) return null;

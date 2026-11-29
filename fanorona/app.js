@@ -1,7 +1,10 @@
 (function () {
   'use strict';
-  var F = window.Fanorona;
-  var SAVE_KEY = 'fanorona-partie-v1';
+  /* Variante choisie par la page : 'tsivy' (9 x 5) ou 'dimy' (5 x 5). */
+  var VARIANT = window.FANORONA_VARIANT || 'tsivy';
+  var F = VARIANT === 'dimy' ? window.Fanorona.create(5, 5) : window.Fanorona;
+  var SAVE_KEY = VARIANT === 'dimy' ? 'fanorona-dimy-v1' : 'fanorona-partie-v1';
+  var VELA_OK = VARIANT === 'tsivy';
   var M = 50, S = 60; // marge et espacement du plateau SVG
   var NS = 'http://www.w3.org/2000/svg';
 
@@ -71,7 +74,7 @@
       else svgEl('line', { x1: X(d), y1: Y(d), x2: X(e), y2: Y(e) }, lines);
     }
     var labels = svgEl('g', { class: 'labels' }, svg);
-    for (c = 0; c < F.COLS; c++) svgEl('text', { x: M + c * S, y: H - 14, 'text-anchor': 'middle' }, labels).textContent = 'abcdefghi'[c];
+    for (c = 0; c < F.COLS; c++) svgEl('text', { x: M + c * S, y: H - 14, 'text-anchor': 'middle' }, labels).textContent = F.LETTERS[c];
     for (r = 0; r < F.ROWS; r++) svgEl('text', { x: 22, y: M + (F.ROWS - 1 - r) * S + 5, 'text-anchor': 'middle' }, labels).textContent = r + 1;
 
     var legal = (state.winner || preview) ? [] : F.legalMoves(state);
@@ -249,7 +252,7 @@
     setTimeout(function () {
       if (token !== aiToken) return;
       var before = state;
-      var next = AI.choose(before, before.ai.level);
+      var next = AI.choose(before, before.ai.level, F);
       aiBusy = false;
       if (!next || token !== aiToken) { render(); return; }
       history.push(F.cloneState(before));
@@ -320,7 +323,7 @@
     }
     el('btnStop').hidden = !state.chain || !!pending;
     // Vela : proposé après une partie normale, ou après un vela que le perdant n'a pas réussi.
-    var canVela = !!state.winner && (!state.vela || state.winner === state.vela.winner);
+    var canVela = VELA_OK && !!state.winner && (!state.vela || state.winner === state.vela.winner);
     el('btnVela').hidden = !canVela;
     if (canVela) {
       var loser = state.winner === 'w' ? 'b' : 'w';
@@ -330,7 +333,7 @@
     }
     var vi = el('velaInfo');
     if (state.vela) {
-      var taken = 22 - F.count(state.board, state.vela.winner);
+      var taken = F.INITIAL - F.count(state.board, state.vela.winner);
       vi.hidden = false;
       vi.textContent = state.vela.phase === 1
         ? 'Vela, 1re phase : ' + Math.min(taken, 17) + ' / 17 pions pris au gagnant.'
@@ -424,9 +427,6 @@
     el('opponent').addEventListener('change', setOpponent);
     el('aiColor').addEventListener('change', setOpponent);
     el('btnCopy').addEventListener('click', function () { copy(F.exportText(state), 'Position copiée. Colle-la dans la conversation.'); });
-    el('btnLink').addEventListener('click', function () {
-      copy(location.href.split('#')[0] + '#' + encodeURIComponent(F.exportText(state)), 'Lien de la position copié.');
-    });
     el('btnPlay').addEventListener('click', playTyped);
     el('moveInput').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') playTyped();

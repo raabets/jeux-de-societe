@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fanoron-dimy | Jeux de société</title>
+<meta name="description" content="Plateau de fanorona interactif : approche, retrait, chaînes de captures, partie à deux sur le même appareil.">
+<link rel="stylesheet" href="../css/style.css?v=4">
+</head>
+<body>
+<header class="top">
+  <nav class="crumbs"><a href="../index.html">Jeux de société</a> <span>›</span> <a href="index.html">Fanorona</a> <span>›</span></nav>
+  <h1>Fanoron-dimy (5 x 5)</h1>
+</header>
+
+<main class="game dimy">
+  <section class="board-wrap">
+    <div class="bar">
+      <span id="turnDot" class="dot white"></span>
+      <span id="status">Chargement…</span>
+    </div>
+    <svg id="board" role="img" aria-label="Plateau de fanorona"></svg>
+    <div id="choice" class="choice" hidden>
+      <span>Ce coup peut capturer de deux façons :</span>
+      <button id="btnA" class="btn a">Approche</button>
+      <button id="btnR" class="btn r">Retrait</button>
+    </div>
+    <div class="actions">
+      <button id="btnStop" class="btn primary" hidden>Terminer la chaîne</button>
+      <button id="btnVela" class="btn vela" hidden>Le perdant demande le vela</button>
+      <button id="btnUndo" class="btn">Annuler</button>
+      <button id="btnNewAI" class="btn primary">Nouvelle partie contre l'IA</button>
+      <button id="btnNew" class="btn">Nouvelle partie à deux</button>
+    </div>
+    <div id="flash" class="flash" hidden></div>
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <p id="label" class="label"></p>
+      <div class="opp">
+        <label>Adversaire
+          <select id="opponent">
+            <option value="">Deux joueurs</option>
+            <option value="facile">IA facile</option>
+            <option value="intermediaire">IA intermédiaire</option>
+            <option value="avance">IA avancée</option>
+          </select>
+        </label>
+        <label>L'IA joue
+          <select id="aiColor">
+            <option value="b">les Noirs</option>
+            <option value="w">les Blancs</option>
+          </select>
+        </label>
+      </div>
+      <p id="velaInfo" class="vela-info" hidden></p>
+      <div class="score">
+        <div><span class="dot white"></span> Blancs <strong id="scoreW">0</strong></div>
+        <div><span class="dot black"></span> Noirs <strong id="scoreB">0</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Coups joués</h2>
+      <ol id="log" class="log"></ol>
+    </div>
+
+    <div class="card">
+      <h2>Saisir un coup</h2>
+      <p class="hint">Sur le plateau, glisse un pion vers sa destination, ou clique le pion puis la destination. Tu peux aussi saisir un coup, par exemple <code>g2-f2-g3</code>. Ajoute <code>a</code> (approche) ou <code>r</code> (retrait) si le coup peut capturer des deux façons : <code>b2-b3r</code>.</p>
+      <div class="row">
+        <input id="moveInput" type="text" placeholder="e4-e3" autocomplete="off" spellcheck="false">
+        <button id="btnPlay" class="btn primary">Jouer</button>
+      </div>
+      <p class="hint">Position actuelle (à copier dans la conversation, ou à modifier puis charger) :</p>
+      <textarea id="exportBox" rows="4" spellcheck="false"></textarea>
+      <div class="row">
+        <button id="btnCopy" class="btn">Copier la position</button>
+        <button id="btnImport" class="btn">Charger</button>
+      </div>
+    </div>
+
+    <details class="card rules">
+      <summary>Règles en bref</summary>
+      <ul>
+        <li>On déplace un pion d'un point vers un point libre voisin, en suivant les lignes. Les diagonales n'existent qu'à certains points.</li>
+        <li><strong>Approche</strong> : en arrivant au contact d'un pion adverse dans l'axe du déplacement, on capture toute la file adverse qui suit.</li>
+        <li><strong>Retrait</strong> : en s'éloignant d'un pion adverse dans l'axe du déplacement, on capture toute la file adverse derrière soi.</li>
+        <li>La capture est obligatoire quand elle est possible.</li>
+        <li>Après une capture, le même pion peut enchaîner d'autres captures, sans repasser par un point déjà visité et sans repartir deux fois de suite dans la même direction. On peut s'arrêter à tout moment.</li>
+        <li>Celui qui prend tous les pions adverses gagne.</li>
+      </ul>
+    </details>
+  </aside>
+</main>
+
+<script>window.FANORONA_VARIANT = "dimy";</script>
+<script src="engine.js?v=4"></script>
+<script src="ai.js?v=2"></script>
+<script src="app.js?v=5"></script>
+</body>
+</html>

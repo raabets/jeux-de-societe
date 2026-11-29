@@ -116,3 +116,42 @@ select:disabled { opacity: .5; }
 .btn.vela { background: #8a5300; border-color: #8a5300; color: var(--white); }
 .vela-info { margin: 8px 0 0; font-size: .9rem; background: #fdf1dc; color: #8a5300; border-radius: 8px; padding: 6px 10px; }
 .rules h3 { font-size: .95rem; margin: 12px 0 0; color: var(--dark); }
+
+/* Fil d'Ariane et choix de variante */
+.crumbs { display: flex; gap: 8px; align-items: baseline; font-size: .95rem; }
+.crumbs a { color: var(--light); text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+.crumbs span { color: var(--light); opacity: .7; }
+.mini { display: block; width: 100%; height: 120px; margin-bottom: 12px; }
+.mini .lines line { stroke-width: 1.5; }
+.game.dimy #board, .game.telo #board { max-width: 520px; margin: 0 auto; }
+.winline { stroke: var(--approach); stroke-width: 10; stroke-linecap: round; opacity: .75; }
+.piece.big { stroke-width: 3; }
+
+/* Échecs */
+.cboard {
+  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); width: 100%; max-width: 600px; aspect-ratio: 1; margin: 0 auto;
+  border-radius: 10px; overflow: hidden; user-select: none; touch-action: none; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 0 0 6px var(--wood-line);
+}
+.sq { position: relative; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; container-type: inline-size; }
+.sq.light { background: #f0dfc0; }
+.sq.dark { background: #b98b5e; }
+.sq.last { box-shadow: inset 0 0 0 100vmax rgba(239, 159, 39, .35); }
+.sq.sel { box-shadow: inset 0 0 0 100vmax rgba(29, 79, 140, .35); }
+.sq.check { background: radial-gradient(circle, #e24b4a 0%, rgba(226, 75, 74, .6) 45%, transparent 75%), #b98b5e; }
+.sq.tgt.move::after { content: ''; width: 28%; height: 28%; border-radius: 50%; background: rgba(29, 79, 140, .45); position: absolute; }
+.sq.tgt.cap::after { content: ''; position: absolute; inset: 4%; border-radius: 50%; border: 5px solid rgba(226, 75, 74, .7); }
+.pc {
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", "Arial Unicode MS", serif;
+  font-size: 78cqw; line-height: 1; cursor: grab; position: relative; z-index: 1;
+}
+.pc.pw, .pw { color: #fbfaf6; -webkit-text-stroke: 1.5px #2c2c2a; paint-order: stroke fill; text-shadow: 0 2px 2px rgba(0,0,0,.25); }
+.pc.pb, .pb { color: #2c2c2a; text-shadow: 0 2px 2px rgba(0,0,0,.25); }
+.ghost-piece { position: fixed; pointer-events: none; z-index: 50; display: flex; align-items: center; justify-content: center; cursor: grabbing; visibility: hidden; }
+.sq i { position: absolute; font-style: normal; font-size: 11px; font-weight: 700; color: var(--wood-line); opacity: .8; }
+.sq i.rk { top: 2px; left: 4px; }
+.sq i.fl { bottom: 1px; right: 4px; }
+.taken { min-height: 28px; font-size: 22px; max-width: 600px; margin: 4px auto; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", serif; }
+.taken b { font-family: system-ui, sans-serif; font-size: 14px; color: var(--muted); }
+.chesslog { columns: 2; }

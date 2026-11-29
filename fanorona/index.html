@@ -4,108 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fanorona | Jeux de société</title>
-<meta name="description" content="Plateau de fanorona interactif : approche, retrait, chaînes de captures, partie à deux sur le même appareil.">
-<link rel="stylesheet" href="../css/style.css?v=3">
+<meta name="description" content="Choisis ta variante de fanorona : fanoron-tsivy (9 x 5), fanoron-dimy (5 x 5) ou fanoron-telo (3 x 3).">
+<link rel="stylesheet" href="../css/style.css?v=4">
 </head>
 <body>
 <header class="top">
-  <a class="home" href="../">Jeux de société</a>
+  <nav class="crumbs"><a href="../index.html">Jeux de société</a> <span>›</span></nav>
   <h1>Fanorona</h1>
 </header>
-
-<main class="game">
-  <section class="board-wrap">
-    <div class="bar">
-      <span id="turnDot" class="dot white"></span>
-      <span id="status">Chargement…</span>
-    </div>
-    <svg id="board" role="img" aria-label="Plateau de fanorona"></svg>
-    <div id="choice" class="choice" hidden>
-      <span>Ce coup peut capturer de deux façons :</span>
-      <button id="btnA" class="btn a">Approche</button>
-      <button id="btnR" class="btn r">Retrait</button>
-    </div>
-    <div class="actions">
-      <button id="btnStop" class="btn primary" hidden>Terminer la chaîne</button>
-      <button id="btnVela" class="btn vela" hidden>Le perdant demande le vela</button>
-      <button id="btnUndo" class="btn">Annuler</button>
-      <button id="btnNewAI" class="btn primary">Nouvelle partie contre l'IA</button>
-      <button id="btnNew" class="btn">Nouvelle partie à deux</button>
-    </div>
-    <div id="flash" class="flash" hidden></div>
-  </section>
-
-  <aside class="side">
-    <div class="card">
-      <p id="label" class="label"></p>
-      <div class="opp">
-        <label>Adversaire
-          <select id="opponent">
-            <option value="">Deux joueurs</option>
-            <option value="facile">IA facile</option>
-            <option value="intermediaire">IA intermédiaire</option>
-            <option value="avance">IA avancée</option>
-          </select>
-        </label>
-        <label>L'IA joue
-          <select id="aiColor">
-            <option value="b">les Noirs</option>
-            <option value="w">les Blancs</option>
-          </select>
-        </label>
-      </div>
-      <p id="velaInfo" class="vela-info" hidden></p>
-      <div class="score">
-        <div><span class="dot white"></span> Blancs <strong id="scoreW">0</strong></div>
-        <div><span class="dot black"></span> Noirs <strong id="scoreB">0</strong></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Coups joués</h2>
-      <ol id="log" class="log"></ol>
-    </div>
-
-    <div class="card">
-      <h2>Saisir un coup</h2>
-      <p class="hint">Sur le plateau, glisse un pion vers sa destination, ou clique le pion puis la destination. Tu peux aussi saisir un coup, par exemple <code>g2-f2-g3</code>. Ajoute <code>a</code> (approche) ou <code>r</code> (retrait) si le coup peut capturer des deux façons : <code>b2-b3r</code>.</p>
-      <div class="row">
-        <input id="moveInput" type="text" placeholder="e4-e3" autocomplete="off" spellcheck="false">
-        <button id="btnPlay" class="btn primary">Jouer</button>
-      </div>
-      <p class="hint">Position actuelle (à copier dans la conversation, ou à modifier puis charger) :</p>
-      <textarea id="exportBox" rows="4" spellcheck="false"></textarea>
-      <div class="row">
-        <button id="btnCopy" class="btn">Copier la position</button>
-        <button id="btnLink" class="btn">Copier le lien</button>
-        <button id="btnImport" class="btn">Charger</button>
-      </div>
-    </div>
-
-    <details class="card rules">
-      <summary>Règles en bref</summary>
-      <ul>
-        <li>On déplace un pion d'un point vers un point libre voisin, en suivant les lignes. Les diagonales n'existent qu'à certains points.</li>
-        <li><strong>Approche</strong> : en arrivant au contact d'un pion adverse dans l'axe du déplacement, on capture toute la file adverse qui suit.</li>
-        <li><strong>Retrait</strong> : en s'éloignant d'un pion adverse dans l'axe du déplacement, on capture toute la file adverse derrière soi.</li>
-        <li>La capture est obligatoire quand elle est possible.</li>
-        <li>Après une capture, le même pion peut enchaîner d'autres captures, sans repasser par un point déjà visité et sans repartir deux fois de suite dans la même direction. On peut s'arrêter à tout moment.</li>
-        <li>Celui qui prend tous les pions adverses gagne.</li>
-      </ul>
-      <h3>Le vela</h3>
-      <ul>
-        <li>Après une défaite, le perdant peut demander le vela pour rattraper sa perte. Il commence la partie.</li>
-        <li>Première phase : le perdant doit prendre exactement un pion par tour, le plus proche dans la file, sans chaîne ni coup sans prise. S'il ne peut pas prendre, il perd le vela.</li>
-        <li>Pendant ce temps, le gagnant ne fait que déplacer ses pions sans capturer, en laissant si possible une prise au perdant.</li>
-        <li>Quand le gagnant n'a plus que 5 pions, la partie continue avec les règles normales.</li>
-        <li>Si le perdant gagne le vela, il est quitte (afa-bela). Sinon, il peut redemander un vela.</li>
-      </ul>
-    </details>
-  </aside>
+<main class="hub">
+  <p class="intro">Le jeu traditionnel malgache existe en trois tailles de plateau. Choisis ta variante.</p>
+  <div class="cards variants">
+    <a class="game-card" href="tsivy.html">
+      <svg class="mini" data-cols="9" data-rows="5" aria-hidden="true"></svg>
+      <h2>Fanoron-tsivy</h2>
+      <p>Le grand plateau de 9 x 5 points, 22 pions chacun. Approche, retrait, chaînes de captures et vela.</p>
+      <span class="tag">9 x 5</span>
+    </a>
+    <a class="game-card" href="dimy.html">
+      <svg class="mini" data-cols="5" data-rows="5" aria-hidden="true"></svg>
+      <h2>Fanoron-dimy</h2>
+      <p>Le plateau de 5 x 5 points, 12 pions chacun. Les mêmes règles de capture, des parties plus courtes.</p>
+      <span class="tag">5 x 5</span>
+    </a>
+    <a class="game-card" href="telo.html">
+      <svg class="mini" data-cols="3" data-rows="3" aria-hidden="true"></svg>
+      <h2>Fanoron-telo</h2>
+      <p>Le petit plateau de 3 x 3 points, 3 pions chacun. On pose puis on déplace pour aligner ses trois pions.</p>
+      <span class="tag">3 x 3</span>
+    </a>
+  </div>
 </main>
-
-<script src="engine.js?v=3"></script>
-<script src="ai.js?v=1"></script>
-<script src="app.js?v=4"></script>
+<footer>Tsilavo Rakotondramanga</footer>
+<script>
+{
+  // Dessine un aperçu de chaque plateau (lignes et diagonales aux points forts).
+  document.querySelectorAll('svg.mini').forEach(function (svg) {
+    var C = +svg.dataset.cols, R = +svg.dataset.rows, S = 30, M = 14;
+    var W = M * 2 + (C - 1) * S, H = M * 2 + (R - 1) * S, out = '';
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var x = function (c) { return M + c * S; }, y = function (r) { return M + (R - 1 - r) * S; };
+    for (var r = 0; r < R; r++) out += '<line x1="' + x(0) + '" y1="' + y(r) + '" x2="' + x(C - 1) + '" y2="' + y(r) + '"/>';
+    for (var c = 0; c < C; c++) out += '<line x1="' + x(c) + '" y1="' + y(0) + '" x2="' + x(c) + '" y2="' + y(R - 1) + '"/>';
+    for (c = 0; c < C - 1; c++) for (r = 0; r < R - 1; r++) {
+      if ((c + r) % 2 === 0) out += '<line x1="' + x(c) + '" y1="' + y(r) + '" x2="' + x(c + 1) + '" y2="' + y(r + 1) + '"/>';
+      else out += '<line x1="' + x(c + 1) + '" y1="' + y(r) + '" x2="' + x(c) + '" y2="' + y(r + 1) + '"/>';
+    }
+    svg.innerHTML = '<rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="8" class="plank"/><g class="lines">' + out + '</g>';
+  });
+}
+</script>
 </body>
 </html>

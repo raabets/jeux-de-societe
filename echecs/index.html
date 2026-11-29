@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Échecs | Jeux de société</title>
+<meta name="description" content="Jouer aux échecs dans le navigateur, contre une IA à trois niveaux ou à deux.">
+<link rel="stylesheet" href="../css/style.css?v=4">
+</head>
+<body>
+<header class="top">
+  <nav class="crumbs"><a href="../index.html">Jeux de société</a> <span>›</span></nav>
+  <h1>Échecs</h1>
+</header>
+
+<main class="game chess">
+  <section class="board-wrap">
+    <div class="bar">
+      <span id="turnDot" class="dot white"></span>
+      <span id="status">Chargement…</span>
+    </div>
+    <div class="taken" id="takenTop"></div>
+    <div id="cboard" class="cboard" role="grid" aria-label="Échiquier"></div>
+    <div class="taken" id="takenBottom"></div>
+    <div id="promo" class="choice" hidden>
+      <span>Promotion :</span>
+      <button class="btn" data-p="q">Dame</button>
+      <button class="btn" data-p="r">Tour</button>
+      <button class="btn" data-p="b">Fou</button>
+      <button class="btn" data-p="n">Cavalier</button>
+      <button class="btn" data-p="">Annuler</button>
+    </div>
+    <div class="actions">
+      <button id="btnUndo" class="btn">Annuler</button>
+      <button id="btnNewAI" class="btn primary">Nouvelle partie contre l'IA</button>
+      <button id="btnNew" class="btn">Nouvelle partie à deux</button>
+      <button id="btnFlip" class="btn">Retourner l'échiquier</button>
+    </div>
+    <div id="flash" class="flash" hidden></div>
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <p id="label" class="label"></p>
+      <div class="opp">
+        <label>Adversaire
+          <select id="opponent">
+            <option value="">Deux joueurs</option>
+            <option value="facile">IA facile</option>
+            <option value="intermediaire">IA intermédiaire</option>
+            <option value="avance">IA avancée</option>
+          </select>
+        </label>
+        <label>L'IA joue
+          <select id="aiColor">
+            <option value="b">les Noirs</option>
+            <option value="w">les Blancs</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Coups joués</h2>
+      <ol id="log" class="log chesslog"></ol>
+    </div>
+
+    <div class="card">
+      <h2>Saisir un coup</h2>
+      <p class="hint">Glisse une pièce vers sa case, ou clique la pièce puis la case. Tu peux aussi taper un coup : <code>e2-e4</code>, <code>e4</code>, <code>Cf3</code> (C cavalier, F fou, T tour, D dame, R roi) ou <code>Nf3</code>.</p>
+      <div class="row">
+        <input id="moveInput" type="text" placeholder="e2-e4" autocomplete="off" spellcheck="false">
+        <button id="btnPlay" class="btn primary">Jouer</button>
+      </div>
+    </div>
+
+    <details class="card rules">
+      <summary>Règles en bref</summary>
+      <ul>
+        <li>Le but est de mettre le roi adverse en échec et mat : il est attaqué et ne peut plus s'échapper.</li>
+        <li>Seuls les coups légaux sont proposés : roque, prise en passant et promotion compris.</li>
+        <li>Si le joueur au trait n'a aucun coup légal sans être en échec, c'est le pat : partie nulle.</li>
+        <li>La partie est aussi nulle par triple répétition, règle des 50 coups ou matériel insuffisant.</li>
+      </ul>
+    </details>
+  </aside>
+</main>
+
+<script src="chess.js?v=1"></script>
+<script src="ai.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

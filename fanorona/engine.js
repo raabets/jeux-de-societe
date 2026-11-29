@@ -2,7 +2,9 @@
    Utilisable dans le navigateur (window.Fanorona) et dans Node (module.exports). */
 (function (root) {
   'use strict';
-  var COLS = 9, ROWS = 5, LETTERS = 'abcdefghi';
+  /* create(cols, rows) : moteur pour un plateau donné (9 x 5 fanoron-tsivy, 5 x 5 fanoron-dimy). */
+  function create(COLS, ROWS) {
+  var LETTERS = 'abcdefghi'.slice(0, COLS);
   var ORTHO = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   var DIAG = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 
@@ -17,19 +19,21 @@
   function parseSquare(s) {
     s = String(s).trim().toLowerCase();
     var c = LETTERS.indexOf(s[0]), r = parseInt(s.slice(1), 10) - 1;
-    if (c < 0 || !(r >= 0 && r < ROWS) || s.length !== 2) return -1;
+    if (c < 0 || !s[0] || !(r >= 0 && r < ROWS) || s.length !== 2) return -1;
     return idx(c, r);
   }
   function other(p) { return p === 'w' ? 'b' : 'w'; }
 
   function initialBoard() {
-    var b = new Array(COLS * ROWS).fill('');
-    for (var c = 0; c < COLS; c++) {
-      b[idx(c, 0)] = 'w'; b[idx(c, 1)] = 'w';
-      b[idx(c, 3)] = 'b'; b[idx(c, 4)] = 'b';
+    var b = new Array(COLS * ROWS).fill(''), midRow = (ROWS - 1) / 2, center = (COLS - 1) / 2;
+    for (var c = 0; c < COLS; c++) for (var r = 0; r < ROWS; r++) {
+      if (r < midRow) b[idx(c, r)] = 'w';
+      else if (r > midRow) b[idx(c, r)] = 'b';
+      else if (c !== center) {
+        var k = c < center ? c : c - center - 1;
+        b[idx(c, r)] = k % 2 === 0 ? 'b' : 'w';
+      }
     }
-    var mid = ['b', 'w', 'b', 'w', '', 'b', 'w', 'b', 'w'];
-    for (c = 0; c < COLS; c++) b[idx(c, 2)] = mid[c];
     return b;
   }
 
@@ -245,12 +249,16 @@
     return newState(boardFromLists(w, b), mt && /noirs/i.test(mt[1]) ? 'b' : 'w');
   }
 
-  var api = {
-    COLS: COLS, ROWS: ROWS, idx: idx, col: col, row: row, strong: strong, name: name,
+  return {
+    COLS: COLS, ROWS: ROWS, INITIAL: (COLS * ROWS - 1) / 2, LETTERS: LETTERS, idx: idx, col: col, row: row, strong: strong, name: name,
     parseSquare: parseSquare, initialBoard: initialBoard, boardFromLists: boardFromLists,
     legalMoves: legalMoves, play: play, endTurn: endTurn, newState: newState, cloneState: cloneState,
     playNotation: playNotation, newVela: newVela, velaActive: velaActive, exportText: exportText, importText: importText, count: count, isCapture: isCapture
   };
+  }
+
+  var api = create(9, 5);
+  api.create = create;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Fanorona = api;
 })(this);

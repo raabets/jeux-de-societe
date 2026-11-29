@@ -1,28 +1,33 @@
 # Jeux de société
 
-Jeux de plateau jouables dans le navigateur, en HTML, CSS et JavaScript, sans dépendance ni étape de compilation.
+Jeux de plateau jouables dans le navigateur, en HTML, CSS et JavaScript, sans étape de compilation. Ouvre `index.html` pour choisir un jeu.
 
-## Fanorona
+## Fanorona (`fanorona/`)
 
-Le plateau classique (Fanorona Tsivy, 9 x 5 points) est dans `fanorona/` :
+La page `fanorona/index.html` propose trois variantes :
 
-- les captures par approche et par retrait, avec le choix quand un coup permet les deux ;
-- la capture obligatoire ;
-- les chaînes de captures (pas de retour sur un point déjà visité, pas deux fois de suite la même direction, arrêt possible à tout moment) ;
-- trois façons de jouer un coup : glisser le pion, cliquer le pion puis la destination, ou saisir le chemin (aperçu en direct) ;
+- **Fanoron-tsivy** (`tsivy.html`, 9 x 5 points, 22 pions chacun) : captures par approche et par retrait, avec le choix quand un coup permet les deux ; capture obligatoire ; chaînes de captures (pas de retour sur un point déjà visité, pas deux fois de suite la même direction, arrêt possible) ; et le **vela** : après une défaite, le perdant peut demander une partie de revanche où il commence et prend un pion par tour, tandis que le gagnant se déplace sans capturer jusqu'à ce qu'il ne lui reste que 5 pions.
+- **Fanoron-dimy** (`dimy.html`, 5 x 5 points, 12 pions chacun) : les mêmes règles de capture sur un plus petit plateau.
+- **Fanoron-telo** (`telo.html`, 3 x 3 points, 3 pions chacun) : on pose ses pions, puis on les déplace pour en aligner trois.
+
+Pour chaque variante :
+
+- trois façons de jouer un coup : glisser le pion, cliquer le pion puis la destination, ou saisir le chemin (aperçu en direct pour tsivy et dimy) ;
 - une IA à trois niveaux (facile, intermédiaire, avancée) qui peut jouer les Blancs ou les Noirs, ou le mode deux joueurs ;
-- le vela : après une défaite, le perdant peut demander une partie de revanche où il commence et prend un pion par tour, tandis que le gagnant se déplace sans capturer jusqu'à ce qu'il ne lui reste que 5 pions ;
-- l'annulation, la sauvegarde automatique dans le navigateur, et une nouvelle partie ;
-- le jeu à distance : on saisit le coup reçu (`g2-f2-g3`, ou `b2-b3r` pour forcer un retrait) et on copie la position ou un lien vers elle.
+- l'annulation et la sauvegarde automatique dans le navigateur.
 
-Le moteur (`fanorona/engine.js`) et l'IA (`fanorona/ai.js`) sont indépendants de l'interface et peuvent être testés avec Node.
+Le moteur (`engine.js`, plateaux 9 x 5 et 5 x 5), l'IA (`ai.js`) et le fanoron-telo (`telo.js`) peuvent être testés avec Node.
 
-## À venir
+## Échecs (`echecs/`)
 
-- Variantes du fanorona (fanoron-telo, fanoron-dimy)
-- Page de mode d'emploi détaillée
-- Échecs
+- Tous les coups légaux, y compris roque, prise en passant et promotion (choix de la pièce).
+- Échec, échec et mat, pat, et nulles (triple répétition, 50 coups, matériel insuffisant).
+- Glisser-déposer, clic-clic ou saisie (`e2-e4`, `e4`, `Cf3` en notation française ou `Nf3` en anglaise).
+- IA à trois niveaux : facile (souvent au hasard), intermédiaire (2 demi-coups), avancée (recherche alpha-bêta avec approfondissement progressif et prolongement sur les captures, environ 2 secondes par coup).
+- Liste des coups en notation française, pièces prises et avantage matériel, échiquier retournable.
 
-## Publication
+La génération des coups légaux utilise [chess.js](https://github.com/jhlywa/chess.js) 0.10.3 (licence BSD, voir `echecs/chess.js-LICENSE.txt`), avec un petit accès rapide ajouté pour l'IA.
 
-Le site est publié avec GitHub Pages (branche `main`, dossier racine).
+## Licence
+
+MIT, voir le fichier `LICENSE`.

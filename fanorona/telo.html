@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fanoron-telo | Jeux de société</title>
+<meta name="description" content="Fanoron-telo, le fanorona sur 3 x 3 points : pose tes trois pions, puis déplace-les pour les aligner.">
+<link rel="stylesheet" href="../css/style.css?v=4">
+</head>
+<body>
+<header class="top">
+  <nav class="crumbs"><a href="../index.html">Jeux de société</a> <span>›</span> <a href="index.html">Fanorona</a> <span>›</span></nav>
+  <h1>Fanoron-telo (3 x 3)</h1>
+</header>
+
+<main class="game telo">
+  <section class="board-wrap">
+    <div class="bar">
+      <span id="turnDot" class="dot white"></span>
+      <span id="status">Chargement…</span>
+    </div>
+    <svg id="board" role="img" aria-label="Plateau de fanoron-telo"></svg>
+    <div class="actions">
+      <button id="btnUndo" class="btn">Annuler</button>
+      <button id="btnNewAI" class="btn primary">Nouvelle partie contre l'IA</button>
+      <button id="btnNew" class="btn">Nouvelle partie à deux</button>
+    </div>
+    <div id="flash" class="flash" hidden></div>
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <p id="label" class="label"></p>
+      <div class="opp">
+        <label>Adversaire
+          <select id="opponent">
+            <option value="">Deux joueurs</option>
+            <option value="facile">IA facile</option>
+            <option value="intermediaire">IA intermédiaire</option>
+            <option value="avance">IA avancée</option>
+          </select>
+        </label>
+        <label>L'IA joue
+          <select id="aiColor">
+            <option value="b">les Noirs</option>
+            <option value="w">les Blancs</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Coups joués</h2>
+      <ol id="log" class="log"></ol>
+    </div>
+
+    <div class="card">
+      <h2>Saisir un coup</h2>
+      <p class="hint">Pendant la pose, clique un point libre ou tape-le (<code>b2</code>). Ensuite, glisse un pion vers un point voisin, clique-le puis sa destination, ou tape le déplacement (<code>a1-b2</code>).</p>
+      <div class="row">
+        <input id="moveInput" type="text" placeholder="b2" autocomplete="off" spellcheck="false">
+        <button id="btnPlay" class="btn primary">Jouer</button>
+      </div>
+    </div>
+
+    <details class="card rules" open>
+      <summary>Règles</summary>
+      <ul>
+        <li>Chaque joueur a 3 pions. Les Blancs commencent.</li>
+        <li>On pose d'abord ses pions un par un, à tour de rôle, sur les points libres.</li>
+        <li>Quand les 6 pions sont posés, on déplace à chaque tour un de ses pions vers un point voisin libre, le long des lignes.</li>
+        <li>Le premier qui aligne ses trois pions sur une ligne (rangée, colonne ou diagonale) gagne. Il n'y a pas de capture.</li>
+        <li>Un joueur bloqué perd. Si la même position revient trois fois, la partie est nulle.</li>
+      </ul>
+    </details>
+  </aside>
+</main>
+
+<script src="telo.js?v=1"></script>
+</body>
+</html>

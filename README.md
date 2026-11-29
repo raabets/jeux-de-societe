@@ -9,10 +9,12 @@ Le plateau classique (Fanorona Tsivy, 9 x 5 points) est dans `fanorona/` :
 - les captures par approche et par retrait, avec le choix quand un coup permet les deux ;
 - la capture obligatoire ;
 - les chaînes de captures (pas de retour sur un point déjà visité, pas deux fois de suite la même direction, arrêt possible à tout moment) ;
+- trois façons de jouer un coup : glisser le pion, cliquer le pion puis la destination, ou saisir le chemin (aperçu en direct) ;
+- une IA à trois niveaux (facile, intermédiaire, avancée) qui peut jouer les Blancs ou les Noirs, ou le mode deux joueurs ;
 - l'annulation, la sauvegarde automatique dans le navigateur, et une nouvelle partie ;
 - le jeu à distance : on saisit le coup reçu (`g2-f2-g3`, ou `b2-b3r` pour forcer un retrait) et on copie la position ou un lien vers elle.
 
-Le moteur (`fanorona/engine.js`) est indépendant de l'interface et peut être testé avec Node.
+Le moteur (`fanorona/engine.js`) et l'IA (`fanorona/ai.js`) sont indépendants de l'interface et peuvent être testés avec Node.
 
 ## À venir
 
@@ -23,7 +25,3 @@ Le moteur (`fanorona/engine.js`) est indépendant de l'interface et peut être t
 ## Publication
 
 Le site est publié avec GitHub Pages (branche `main`, dossier racine).
-
-## Licence
-
-MIT, voir le fichier `LICENSE`.

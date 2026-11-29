@@ -91,7 +91,8 @@
       chain: s.chain ? { piece: s.chain.piece, visited: s.chain.visited.slice(), lastDir: s.chain.lastDir.slice() } : null,
       log: s.log.slice(), current: s.current ? s.current.slice() : null,
       winner: s.winner || null, label: s.label || '',
-      curPath: s.curPath ? s.curPath.slice() : null, lastPath: s.lastPath ? s.lastPath.slice() : null
+      curPath: s.curPath ? s.curPath.slice() : null, lastPath: s.lastPath ? s.lastPath.slice() : null,
+      ai: s.ai ? { color: s.ai.color, level: s.ai.level } : null
     };
   }
 
@@ -144,7 +145,7 @@
   }
 
   function newState(board, turn, label) {
-    return { board: board, turn: turn || 'w', chain: null, log: [], current: null, winner: null, label: label || '' };
+    return { board: board, turn: turn || 'w', chain: null, log: [], current: null, winner: null, label: label || '', ai: null };
   }
 
   /* Applique un coup écrit, par ex. "g2-f2-g3-f3" ou "b2-b3r" (a = approche, r = retrait).

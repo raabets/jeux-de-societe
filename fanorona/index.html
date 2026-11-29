@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fanorona | Jeux de société</title>
 <meta name="description" content="Plateau de fanorona interactif : approche, retrait, chaînes de captures, partie à deux sur le même appareil.">
-<link rel="stylesheet" href="../css/style.css?v=1">
+<link rel="stylesheet" href="../css/style.css?v=2">
 </head>
 <body>
 <header class="top">
@@ -29,7 +29,6 @@
       <button id="btnStop" class="btn primary" hidden>Terminer la chaîne</button>
       <button id="btnUndo" class="btn">Annuler</button>
       <button id="btnNew" class="btn">Nouvelle partie</button>
-      <button id="btnClaude" class="btn">Partie avec Claude</button>
     </div>
     <div id="flash" class="flash" hidden></div>
   </section>
@@ -37,6 +36,22 @@
   <aside class="side">
     <div class="card">
       <p id="label" class="label"></p>
+      <div class="opp">
+        <label>Adversaire
+          <select id="opponent">
+            <option value="">Deux joueurs</option>
+            <option value="facile">IA facile</option>
+            <option value="intermediaire">IA intermédiaire</option>
+            <option value="avance">IA avancée</option>
+          </select>
+        </label>
+        <label>L'IA joue
+          <select id="aiColor">
+            <option value="b">les Noirs</option>
+            <option value="w">les Blancs</option>
+          </select>
+        </label>
+      </div>
       <div class="score">
         <div><span class="dot white"></span> Blancs <strong id="scoreW">0</strong></div>
         <div><span class="dot black"></span> Noirs <strong id="scoreB">0</strong></div>
@@ -78,7 +93,8 @@
   </aside>
 </main>
 
-<script src="engine.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="engine.js?v=2"></script>
+<script src="ai.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

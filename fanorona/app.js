@@ -5,13 +5,15 @@
   var M = 50, S = 60; // marge et espacement du plateau SVG
   var NS = 'http://www.w3.org/2000/svg';
 
-  /* Partie en cours avec Claude, enregistrée le 29/11/2026 (aux Blancs de jouer). */
-  function claudeGame() {
-    var s = F.newState(F.boardFromLists(['b2', 'e1', 'g3', 'h4'], ['a5', 'c4', 'c5', 'd5', 'e4', 'i5']), 'w',
-      'Watanabe (Blancs) contre Claude (Noirs)');
-    s.log = [{ player: 'b', text: 'a4-a5' }];
+  var AI = window.FanoronaAI;
+  var LEVEL_NAMES = { facile: 'facile', intermediaire: 'intermédiaire', avance: 'avancée' };
+
+  function freshGame(ai) {
+    var s = F.newState(F.initialBoard(), 'w');
+    s.ai = ai === undefined ? { color: 'b', level: 'intermediaire' } : ai;
     return s;
   }
+  function aiTurn() { return !!(state && state.ai && state.turn === state.ai.color && !state.winner); }
 
   var state, history = [], selected = -1, pending = null, lastCaptured = [], preview = null;
   var el = function (id) { return document.getElementById(id); };
@@ -29,7 +31,7 @@
       var raw = localStorage.getItem(SAVE_KEY);
       if (raw) { var d = JSON.parse(raw); history = d.history || []; return d.state; }
     } catch (e) { }
-    return claudeGame();
+    return freshGame();
   }
   function readHash() {
     var h = decodeURIComponent(location.hash.replace(/^#/, ''));
@@ -129,6 +131,7 @@
   }
   function startDrag(e, i) {
     if (e.button !== undefined && e.button !== 0) return;
+    if (aiTurn()) { flash("C'est au tour de l'IA."); return; }
     if (preview) { el('moveInput').value = ''; preview = null; }
     if (pending || state.winner) return;
     var canMove = F.legalMoves(state).some(function (m) { return m.from === i; });
@@ -172,6 +175,7 @@
 
   /* ---------- Interactions ---------- */
   function onPiece(i) {
+    if (aiTurn()) return;
     if (preview) { el('moveInput').value = ''; preview = null; }
     if (pending || state.winner) return;
     if (state.chain) return;
@@ -185,6 +189,7 @@
   }
 
   function onTarget(m) {
+    if (aiTurn()) return;
     var ambiguous = m.approach.length && m.withdrawal.length;
     if (ambiguous) { pending = m; render(); return; }
     doPlay(m, null);
@@ -220,12 +225,38 @@
 
   function undo() {
     if (!history.length) return;
-    state = history.pop();
+    aiToken++; aiBusy = false;
+    var ai = state.ai; // le choix d'adversaire actuel est conservé
+    state = history.pop(); state.ai = ai;
+    while (ai && state.turn === ai.color && !state.chain && history.length) { state = history.pop(); state.ai = ai; }
     pending = null; selected = state.chain ? state.chain.piece : -1; lastCaptured = [];
     after();
   }
 
-  function after() { save(); render(); }
+  function after() { save(); render(); maybeAI(); }
+
+  /* ---------- Tour de l'IA ---------- */
+  var aiBusy = false, aiToken = 0;
+  function maybeAI() {
+    if (!aiTurn() || aiBusy || state.chain || pending) return;
+    aiBusy = true;
+    var token = ++aiToken;
+    render();
+    setTimeout(function () {
+      if (token !== aiToken) return;
+      var before = state;
+      var next = AI.choose(before, before.ai.level);
+      aiBusy = false;
+      if (!next || token !== aiToken) { render(); return; }
+      history.push(F.cloneState(before));
+      var me = before.turn, opp = me === 'w' ? 'b' : 'w';
+      lastCaptured = [];
+      before.board.forEach(function (p, i) { if (p === opp && next.board[i] !== opp) lastCaptured.push(i); });
+      next.ai = before.ai;
+      state = next; selected = -1; pending = null;
+      save(); render(); maybeAI();
+    }, 450);
+  }
 
   function resetTo(s, msg) {
     if (state) push();
@@ -254,12 +285,18 @@
     drawBoard();
     var w = F.count(state.board, 'w'), b = F.count(state.board, 'b');
     el('scoreW').textContent = w; el('scoreB').textContent = b;
-    el('label').textContent = state.label || 'Partie libre';
+    el('label').textContent = state.ai
+      ? 'Toi (' + (state.ai.color === 'b' ? 'Blancs' : 'Noirs') + ") contre l'IA " + LEVEL_NAMES[state.ai.level]
+      : (state.label || 'Deux joueurs');
+    el('opponent').value = state.ai ? state.ai.level : '';
+    el('aiColor').value = state.ai ? state.ai.color : 'b';
+    el('aiColor').disabled = !state.ai;
     var status;
-    if (state.winner) status = (state.winner === 'w' ? 'Les Blancs' : 'Les Noirs') + ' ont gagné.';
+    if (state.winner) status = state.ai ? (state.winner === state.ai.color ? "L'IA a gagné. Annuler ou Nouvelle partie pour ta revanche." : 'Bravo, tu as gagné !') : (state.winner === 'w' ? 'Les Blancs' : 'Les Noirs') + ' ont gagné.';
     else if (preview) status = previewStatus();
     else if (pending) status = 'Approche ou retrait ? Choisis le groupe à capturer.';
     else if (state.chain) status = 'Chaîne en cours : continue avec ' + F.name(state.chain.piece) + ' ou arrête-toi.';
+    else if (aiTurn()) status = "L'IA réfléchit…";
     else status = 'Au tour des ' + (state.turn === 'w' ? 'Blancs' : 'Noirs') + (F.legalMoves(state).some(F.isCapture) ? ' (capture obligatoire)' : '') + '.';
     el('status').textContent = status;
     el('status').className = preview && preview.ok === false && !preview.incomplete ? 'bad' : '';
@@ -285,7 +322,7 @@
     el('exportBox').value = F.exportText(state);
   }
 
-  /* ---------- Coup saisi au clavier (par ex. celui de Claude) ---------- */
+  /* ---------- Coup saisi au clavier ---------- */
   var queued = null;
 
   /* Aperçu en direct : le plateau suit le chemin tapé, étape par étape. */
@@ -307,6 +344,7 @@
   function playTyped() {
     var txt = el('moveInput').value;
     if (!txt.trim()) return;
+    if (aiTurn()) { flash("C'est au tour de l'IA."); return; }
     var before = F.cloneState(state);
     var r = F.playNotation(state, txt);
     if (!r.ok) { flash(r.error); return; }
@@ -330,9 +368,19 @@
     el('btnStop').addEventListener('click', stopChain);
     el('btnUndo').addEventListener('click', undo);
     el('btnNew').addEventListener('click', function () {
-      resetTo(F.newState(F.initialBoard(), 'w', 'Nouvelle partie'), 'Nouvelle partie. Annuler ramène la partie précédente.');
+      aiToken++; aiBusy = false;
+      resetTo(freshGame(state.ai || null), 'Nouvelle partie. Annuler ramène la partie précédente.');
     });
-    el('btnClaude').addEventListener('click', function () { resetTo(claudeGame(), 'Position de la partie avec Claude rechargée.'); });
+    function setOpponent() {
+      var lvl = el('opponent').value;
+      aiToken++; aiBusy = false;
+      state = F.cloneState(state);
+      state.ai = lvl ? { color: el('aiColor').value, level: lvl } : null;
+      flash(lvl ? "L'IA " + LEVEL_NAMES[lvl] + ' joue les ' + (state.ai.color === 'b' ? 'Noirs' : 'Blancs') + '.' : 'Mode deux joueurs.');
+      after();
+    }
+    el('opponent').addEventListener('change', setOpponent);
+    el('aiColor').addEventListener('change', setOpponent);
     el('btnCopy').addEventListener('click', function () { copy(F.exportText(state), 'Position copiée. Colle-la dans la conversation.'); });
     el('btnLink').addEventListener('click', function () {
       copy(location.href.split('#')[0] + '#' + encodeURIComponent(F.exportText(state)), 'Lien de la position copié.');
@@ -351,6 +399,7 @@
     window.addEventListener('hashchange', function () { var s = readHash(); if (s) resetTo(s, 'Position chargée depuis le lien.'); });
     if (location.hash) history_clearHash();
     render();
+    maybeAI();
   });
 
   function history_clearHash() {

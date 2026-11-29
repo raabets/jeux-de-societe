@@ -2,7 +2,7 @@
 
 Jeux de plateau jouables dans le navigateur, en HTML, CSS et JavaScript, sans étape de compilation. Ouvre `index.html` pour choisir un jeu.
 
-Commun à tous les jeux : avatars des joueurs (`js/avatar.js`), bouton Quitter avec ou sans enregistrement et reprise de la partie au retour (`js/session.js`), thème minimaliste bleu avec mode jour, nuit ou automatique (`js/theme.js`), mode d'emploi complet (`regles.html`), bouton **Indice** (le coup que jouerait l'IA avancée) et **bilan contre l'IA** par jeu et par niveau (`js/stats.js`).
+Commun à tous les jeux : avatars des joueurs (`js/avatar.js`), bouton Quitter avec ou sans enregistrement et reprise de la partie au retour (`js/session.js`), thème minimaliste bleu avec mode jour, nuit ou automatique (`js/theme.js`), mode d'emploi complet (`regles.html`), bouton **Indice** (le coup que jouerait l'IA avancée) et **bilan contre l'IA** par jeu et par niveau (`js/stats.js`), barre de navigation entre les pages, et comptes joueurs facultatifs (voir plus bas).
 
 ## Fanorona (`fanorona/`)
 
@@ -39,14 +39,23 @@ La génération des coups légaux utilise [chess.js](https://github.com/jhlywa/c
 - En fin de manche : manche suivante, revoir la manche pas à pas, enregistrer et quitter, ou quitter.
 - Moteur et IA dans `domino/domino.js`, testables avec Node.
 
-## Comptes joueurs (Supabase)
+## Comptes joueurs (facultatif)
 
-Inscription, connexion et parties enregistrées dans le compte (retrouvées sur tous les appareils). Sans configuration, le site fonctionne sans comptes, avec les sauvegardes du navigateur.
+Sans compte, tout fonctionne avec les sauvegardes du navigateur. Avec un compte (page **Mon compte**) :
 
-1. Créer un projet gratuit sur [supabase.com](https://supabase.com).
-2. Dans **SQL Editor**, exécuter `supabase/schema.sql` (tables `profiles` et `saved_games`, règles d'accès RLS).
-3. Dans **Authentication > URL Configuration**, mettre l'adresse du site (par exemple `https://raabets.github.io/jeux-de-societe/`) dans *Site URL* et dans *Redirect URLs*.
-4. Dans **Project Settings > API**, copier l'URL du projet et la clé publique `anon` dans `js/config.js`. Ne jamais y mettre la clé `service_role`.
+- les parties enregistrées et le bilan contre l'IA suivent le joueur d'un appareil à l'autre ; une partie plus récente dans le compte est proposée à la reprise ;
+- les parties commencées avant la connexion sont ajoutées au compte ;
+- le pseudo remplace « Toi » dans les jeux ;
+- à la déconnexion, on peut effacer les parties et le bilan de l'appareil (appareil partagé).
+
+Les comptes reposent sur [Supabase](https://supabase.com) (authentification et base PostgreSQL). Chaque table est protégée par des règles RLS : un joueur ne lit et ne modifie que ses propres données. La clé `anon` présente dans `js/config.js` est publique par conception ; la clé `service_role` n'apparaît jamais dans le dépôt.
+
+Pour héberger sa propre copie :
+
+1. Créer un projet Supabase gratuit.
+2. Dans **SQL Editor**, exécuter `supabase/schema.sql` (tables `profiles`, `saved_games` et `player_stats`, règles RLS et droits d'accès).
+3. Dans **Authentication > URL Configuration**, mettre l'adresse du site dans *Site URL* et *Redirect URLs*.
+4. Copier l'URL du projet et la clé `anon` (**Project Settings > API**) dans `js/config.js`. Si `js/config.js` est vide, le site fonctionne sans comptes.
 
 Fichiers : `js/account.js` (comptes et synchronisation), `compte.html` et `js/compte.js` (page Mon compte), `js/vendor/supabase.js` (supabase-js 2.119.0, licence MIT).
 

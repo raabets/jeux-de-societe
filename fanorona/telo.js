@@ -127,7 +127,7 @@
   /* ---------- Interface ---------- */
   var SAVE_KEY = 'fanorona-telo-v1', M = 70, S = 110, NS = 'http://www.w3.org/2000/svg';
   var LEVEL_NAMES = { facile: 'facile', intermediaire: 'intermédiaire', avance: 'avancée' };
-  var state, history = [], selected = -1, drag = null, aiBusy = false, aiToken = 0;
+  var state, history = [], selected = -1, drag = null, aiBusy = false, aiToken = 0, hint = null, hintTimer;
   var el = function (id) { return document.getElementById(id); };
   function X(i) { return M + col(i) * S; }
   function Y(i) { return M + (N - 1 - row(i)) * S; }
@@ -158,6 +158,10 @@
     var win = null;
     if (state.winner) LINES.forEach(function (l) { if (l.every(function (q) { return state.board[q] === state.winner; })) win = l; });
     if (win) svgEl('line', { x1: X(win[0]), y1: Y(win[0]), x2: X(win[2]), y2: Y(win[2]), class: 'winline' }, svg);
+    if (hint) {
+      if (hint.from >= 0) svgEl('polyline', { points: X(hint.from) + ',' + Y(hint.from) + ' ' + X(hint.to) + ',' + Y(hint.to), class: 'path preview' }, svg);
+      svgEl('circle', { cx: X(hint.to), cy: Y(hint.to), r: 36, class: 'hintring' }, svg);
+    }
     var legal = aiTurn() ? [] : moves(state), movable = {};
     legal.forEach(function (m) { if (m.from >= 0) movable[m.from] = true; });
     state.board.forEach(function (p, i) {
@@ -186,6 +190,7 @@
     el('aiColor').value = state.ai ? state.ai.color : 'b';
     el('aiColor').disabled = !state.ai;
     el('btnUndo').disabled = !history.length;
+    el('btnHint').disabled = !!(state.winner || state.draw || aiTurn());
     var log = el('log'); log.innerHTML = '';
     state.log.forEach(function (it) {
       var li = document.createElement('li');
@@ -195,11 +200,25 @@
     log.scrollTop = log.scrollHeight;
   }
 
-  function after() { save(); render(); maybeAI(); }
+  function after() { recordIfOver(); save(); render(); maybeAI(); }
+  function recordIfOver() {
+    if (!state.ai || !(state.winner || state.draw) || state.recorded || !root.Bilan) return;
+    Bilan.record('fanorona-telo', state.ai.level, state.draw ? 'draw' : (state.winner === state.ai.color ? 'loss' : 'win'));
+    state.recorded = true;
+    Bilan.render(el('stats'), 'fanorona-telo');
+  }
+  function showHint() {
+    if (state.winner || state.draw || aiTurn()) return;
+    var m = choose(state, 'avance');
+    if (!m) return;
+    hint = m; selected = -1; render();
+    flash('Indice : ' + (m.from < 0 ? 'pose en ' + name(m.to) : name(m.from) + '-' + name(m.to)));
+    clearTimeout(hintTimer); hintTimer = setTimeout(function () { hint = null; render(); }, 6000);
+  }
   function doMove(m) {
     if (aiTurn()) return;
     history.push(clone(state));
-    state = apply(state, m); selected = -1;
+    state = apply(state, m); selected = -1; hint = null;
     after();
   }
   function maybeAI() {
@@ -212,7 +231,7 @@
       if (!m) { render(); return; }
       history.push(clone(state));
       var ai = state.ai; state = apply(state, m); state.ai = ai;
-      save(); render(); maybeAI();
+      recordIfOver(); save(); render(); maybeAI();
     }, 450);
   }
 
@@ -276,6 +295,7 @@
     el('board').addEventListener('pointerup', endDrag);
     el('board').addEventListener('pointercancel', function () { if (drag) { drag = null; render(); } });
     el('btnPlay').addEventListener('click', playTyped);
+    el('btnHint').addEventListener('click', showHint);
     el('moveInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') playTyped(); });
     el('opponent').addEventListener('change', setOpponent);
     el('aiColor').addEventListener('change', setOpponent);
@@ -291,6 +311,7 @@
       reset({ color: color, level: lvl }, "Nouvelle partie contre l'IA " + LEVEL_NAMES[lvl] + '.');
     });
     el('btnNew').addEventListener('click', function () { reset(null, 'Nouvelle partie à deux joueurs.'); });
+    if (root.Bilan) Bilan.render(el('stats'), 'fanorona-telo');
     render(); maybeAI();
   });
 })(this);

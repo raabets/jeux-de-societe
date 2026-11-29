@@ -2,10 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232563eb%22/%3E%3Cg%20stroke%3D%22%23dcebfa%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%2020h40M12%2044h40M12%2020v24M32%2020v24M52%2020v24M12%2020l20%2024M32%2020%2012%2044M32%2020l20%2024M52%2020%2032%2044%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2244%22%20r%3D%227%22%20fill%3D%22%23fbfaf6%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2220%22%20r%3D%227%22%20fill%3D%22%232c2c2a%22%20stroke%3D%22%23dcebfa%22%20stroke-width%3D%222%22/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fanoron-dimy | Jeux de société</title>
 <meta name="description" content="Plateau de fanorona interactif : approche, retrait, chaînes de captures, partie à deux sur le même appareil.">
-<link rel="stylesheet" href="../css/style.css?v=4">
+<script src="../js/theme.js?v=1"></script>
+<link rel="stylesheet" href="../css/style.css?v=6">
 </head>
 <body>
 <header class="top">
@@ -29,6 +31,7 @@
       <button id="btnStop" class="btn primary" hidden>Terminer la chaîne</button>
       <button id="btnVela" class="btn vela" hidden>Le perdant demande le vela</button>
       <button id="btnUndo" class="btn">Annuler</button>
+      <button id="btnHint" class="btn">Indice</button>
       <button id="btnNewAI" class="btn primary">Nouvelle partie contre l'IA</button>
       <button id="btnNew" class="btn">Nouvelle partie à deux</button>
     </div>
@@ -81,6 +84,11 @@
       </div>
     </div>
 
+    <div class="card">
+      <h2>Bilan contre l'IA</h2>
+      <div id="stats"></div>
+    </div>
+
     <details class="card rules">
       <summary>Règles en bref</summary>
       <ul>
@@ -91,13 +99,15 @@
         <li>Après une capture, le même pion peut enchaîner d'autres captures, sans repasser par un point déjà visité et sans repartir deux fois de suite dans la même direction. On peut s'arrêter à tout moment.</li>
         <li>Celui qui prend tous les pions adverses gagne.</li>
       </ul>
+      <a class="more" href="../regles.html#dimy">Mode d'emploi complet</a>
     </details>
   </aside>
 </main>
 
 <script>window.FANORONA_VARIANT = "dimy";</script>
+<script src="../js/stats.js?v=1"></script>
 <script src="engine.js?v=4"></script>
 <script src="ai.js?v=2"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

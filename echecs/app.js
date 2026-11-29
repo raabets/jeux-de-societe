@@ -7,14 +7,14 @@
   var FILES = 'abcdefgh';
 
   var game = new Chess(), ai = { color: 'b', level: 'intermediaire' }, flipped = false;
-  var selected = null, drag = null, promoPending = null, aiBusy = false, aiToken = 0;
+  var selected = null, drag = null, promoPending = null, aiBusy = false, aiToken = 0, recorded = false, hint = null, hintTimer;
   var el = function (id) { return document.getElementById(id); };
 
   function save() {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         moves: game.history({ verbose: true }).map(function (m) { return { from: m.from, to: m.to, promotion: m.promotion }; }),
-        ai: ai, flipped: flipped
+        ai: ai, flipped: flipped, recorded: recorded
       }));
     } catch (e) { }
   }
@@ -23,7 +23,7 @@
       var d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
       if (!d) return;
       ai = d.ai === undefined ? ai : d.ai;
-      flipped = !!d.flipped;
+      flipped = !!d.flipped; recorded = !!d.recorded;
       (d.moves || []).forEach(function (m) { game.move(m); });
     } catch (e) { game = new Chess(); }
   }
@@ -64,6 +64,7 @@
       if (sq === selected) d.className += ' sel';
       if (sq === checkSq) d.className += ' check';
       if (targets[sq]) d.className += ' tgt ' + targets[sq];
+      if (hint && (sq === hint.from || sq === hint.to)) d.className += ' hint';
       d.dataset.sq = sq;
       var p = game.get(sq);
       if (p) {
@@ -97,6 +98,7 @@
     el('aiColor').value = ai ? ai.color : 'b';
     el('aiColor').disabled = !ai;
     el('btnUndo').disabled = hist.length === 0;
+    el('btnHint').disabled = game.game_over() || aiTurn();
     el('promo').hidden = !promoPending;
 
     // Coups joués, par paire
@@ -137,7 +139,41 @@
     selected = null; promoPending = null;
     after();
   }
-  function after() { save(); render(); maybeAI(); }
+  function after() { hint = null; recordIfOver(); save(); render(); maybeAI(); }
+
+  /* Bilan contre l'IA : une fois par partie terminée. */
+  function recordIfOver() {
+    if (!ai || !game.game_over() || recorded || !window.Bilan) return;
+    var res = game.in_checkmate() ? (game.turn() === ai.color ? 'win' : 'loss') : 'draw';
+    Bilan.record('echecs', ai.level, res);
+    recorded = true;
+    Bilan.render(el('stats'), 'echecs');
+  }
+
+  /* Indice : le coup que l'IA avancée jouerait. */
+  function showHint() {
+    if (game.game_over() || aiTurn()) return;
+    flash('Recherche du meilleur coup…');
+    setTimeout(function () {
+      var mv = ChessAI.choose(game.fen(), 'avance');
+      if (!mv) return;
+      var copy = new Chess(game.fen()), r = copy.move(mv);
+      hint = { from: mv.from, to: mv.to };
+      selected = null; render();
+      flash('Indice : ' + (r ? toFrench(r.san) : mv.from + '-' + mv.to));
+      clearTimeout(hintTimer); hintTimer = setTimeout(function () { hint = null; render(); }, 6000);
+    }, 30);
+  }
+
+  function copyText(text, okMsg) {
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); flash(okMsg); } catch (e) { flash('Copie impossible.'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { flash(okMsg); }, fallback);
+    else fallback();
+  }
 
   function maybeAI() {
     if (!aiTurn() || aiBusy) return;
@@ -149,7 +185,7 @@
       aiBusy = false;
       if (token !== aiToken || !mv) { render(); return; }
       game.move(mv);
-      save(); render(); maybeAI();
+      hint = null; recordIfOver(); save(); render(); maybeAI();
     }, 300);
   }
 
@@ -248,11 +284,12 @@
       aiToken++; aiBusy = false; promoPending = null; selected = null;
       game.undo();
       while (ai && game.turn() === ai.color && game.history().length) game.undo();
+      if (!game.game_over()) recorded = false;
       after();
     });
     function newGame(withAI) {
       aiToken++; aiBusy = false; promoPending = null; selected = null;
-      game = new Chess();
+      game = new Chess(); recorded = false;
       ai = withAI ? { color: el('aiColor').value || 'b', level: el('opponent').value || 'intermediaire' } : null;
       flipped = !!(ai && ai.color === 'w');
       flash(ai ? "Nouvelle partie contre l'IA " + LEVEL_NAMES[ai.level] + '.' : 'Nouvelle partie à deux joueurs.');
@@ -261,6 +298,14 @@
     el('btnNewAI').addEventListener('click', function () { newGame(true); });
     el('btnNew').addEventListener('click', function () { newGame(false); });
     el('btnFlip').addEventListener('click', function () { flipped = !flipped; save(); render(); });
+    el('btnHint').addEventListener('click', showHint);
+    el('btnPgn').addEventListener('click', function () {
+      if (!game.history().length) { flash('Aucun coup joué pour l\u2019instant.'); return; }
+      var d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      game.header('Event', 'Partie amicale', 'Site', 'Jeux de société', 'Date', d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()),
+        'White', ai && ai.color === 'w' ? 'IA ' + LEVEL_NAMES[ai.level] : 'Joueur', 'Black', ai && ai.color === 'b' ? 'IA ' + LEVEL_NAMES[ai.level] : 'Joueur');
+      copyText(game.pgn(), 'Partie copiée au format PGN.');
+    });
     function setOpponent() {
       aiToken++; aiBusy = false;
       var lvl = el('opponent').value;
@@ -270,6 +315,7 @@
     }
     el('opponent').addEventListener('change', setOpponent);
     el('aiColor').addEventListener('change', setOpponent);
+    if (window.Bilan) Bilan.render(el('stats'), 'echecs');
     render(); maybeAI();
   });
 })();

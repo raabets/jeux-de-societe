@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232563eb%22/%3E%3Cg%20stroke%3D%22%23dcebfa%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%2020h40M12%2044h40M12%2020v24M32%2020v24M52%2020v24M12%2020l20%2024M32%2020%2012%2044M32%2020l20%2024M52%2020%2032%2044%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2244%22%20r%3D%227%22%20fill%3D%22%23fbfaf6%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2220%22%20r%3D%227%22%20fill%3D%22%232c2c2a%22%20stroke%3D%22%23dcebfa%22%20stroke-width%3D%222%22/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mode d'emploi | Jeux de société</title>
+<meta name="description" content="Mode d'emploi : comment jouer au fanorona (tsivy, dimy, telo, vela) et aux échecs, et comment utiliser l'interface.">
+<script src="js/theme.js?v=1"></script>
+<link rel="stylesheet" href="css/style.css?v=6">
+</head>
+<body>
+<header class="top">
+  <nav class="crumbs"><a href="index.html">Jeux de société</a> <span>›</span></nav>
+  <h1>Mode d'emploi</h1>
+</header>
+<main class="doc">
+  <nav class="toc">
+    <a href="#interface">L'interface</a>
+    <a href="#tsivy">Fanoron-tsivy</a>
+    <a href="#vela">Le vela</a>
+    <a href="#dimy">Fanoron-dimy</a>
+    <a href="#telo">Fanoron-telo</a>
+    <a href="#echecs">Échecs</a>
+  </nav>
+
+  <section id="interface" class="card">
+    <h2>L'interface</h2>
+    <h3>Jouer un coup</h3>
+    <ul>
+      <li><strong>Glisser</strong> : prends un pion ou une pièce avec la souris (ou le doigt) et lâche-le sur sa destination. Les destinations possibles s'affichent dès que tu le prends.</li>
+      <li><strong>Cliquer</strong> : clique le pion, puis la destination.</li>
+      <li><strong>Saisir</strong> : tape le coup dans « Saisir un coup » puis appuie sur Entrée. Au fanorona, le plateau montre l'aperçu pendant que tu tapes.</li>
+    </ul>
+    <h3>Adversaire</h3>
+    <ul>
+      <li><strong>Deux joueurs</strong> : chacun joue à son tour sur le même appareil.</li>
+      <li><strong>IA facile</strong> : joue souvent au hasard. Idéale pour apprendre.</li>
+      <li><strong>IA intermédiaire</strong> : regarde ta réponse avant de jouer, évite les pièges simples.</li>
+      <li><strong>IA avancée</strong> : calcule plusieurs coups d'avance (une à deux secondes par coup).</li>
+      <li>« L'IA joue » choisit sa couleur. Si elle a les Blancs, elle commence.</li>
+    </ul>
+    <h3>Les boutons</h3>
+    <ul>
+      <li><strong>Annuler</strong> : revient au coup précédent. Contre l'IA, il revient à ton propre tour.</li>
+      <li><strong>Indice</strong> : montre le coup que l'IA jouerait à ta place.</li>
+      <li><strong>Nouvelle partie contre l'IA</strong> ou <strong>à deux</strong> : recommence avec le niveau et la couleur choisis.</li>
+      <li><strong>Jour, Auto, Nuit</strong> (en haut à droite) : change l'affichage. Auto suit le réglage de ton appareil.</li>
+    </ul>
+    <p class="hint">La partie en cours et ton bilan contre l'IA sont enregistrés dans ton navigateur : tu retrouves tout en revenant sur la page.</p>
+  </section>
+
+  <section id="tsivy" class="card">
+    <h2>Fanoron-tsivy (9 x 5)</h2>
+    <p>Le fanorona classique de Madagascar. Chaque joueur a 22 pions ; le point central est vide au départ. Les Blancs commencent.</p>
+    <h3>Déplacements</h3>
+    <ul>
+      <li>Un pion avance d'un point vers un point libre voisin, en suivant les lignes.</li>
+      <li>Les diagonales n'existent qu'aux points « forts » (là où elles sont tracées).</li>
+    </ul>
+    <h3>Captures</h3>
+    <ul>
+      <li><strong>Approche</strong> : en arrivant au contact d'un pion adverse, dans l'axe du déplacement, on capture ce pion et toute la file adverse qui le suit sans interruption.</li>
+      <li><strong>Retrait</strong> : en s'éloignant d'un pion adverse, dans l'axe du déplacement, on capture ce pion et toute la file adverse derrière lui.</li>
+      <li>Si un coup permet les deux, on choisit (boutons Approche et Retrait, ou <code>a</code> / <code>r</code> en fin de saisie).</li>
+      <li><strong>La capture est obligatoire</strong> quand elle est possible. Un coup sans capture (paika) n'est permis que si aucune capture n'existe.</li>
+    </ul>
+    <h3>Chaînes</h3>
+    <ul>
+      <li>Après une capture, le même pion peut capturer encore, puis encore.</li>
+      <li>Il ne peut pas repasser par un point déjà visité pendant ce tour, ni repartir deux fois de suite dans la même direction.</li>
+      <li>On peut s'arrêter quand on veut avec « Terminer la chaîne ».</li>
+    </ul>
+    <h3>Fin de partie</h3>
+    <ul>
+      <li>Celui qui prend tous les pions adverses gagne. Un joueur qui ne peut plus bouger perd.</li>
+      <li>Si la même position revient trois fois, la partie est nulle.</li>
+    </ul>
+    <h3>Notation</h3>
+    <p>Les colonnes vont de <code>a</code> à <code>i</code>, les rangées de <code>1</code> à <code>5</code>. Un coup s'écrit comme un chemin : <code>e2-e3</code>, ou <code>g2-f2-g3</code> pour une chaîne.</p>
+  </section>
+
+  <section id="vela" class="card">
+    <h2>Le vela</h2>
+    <p>Le vela est la partie de revanche du fanoron-tsivy : le perdant peut la demander pour rattraper sa perte. Le bouton apparaît à la fin d'une partie.</p>
+    <ul>
+      <li>Le perdant commence.</li>
+      <li><strong>Première phase</strong> : le perdant doit prendre exactement un pion par tour, le plus proche dans la file, sans chaîne et sans coup sans prise. S'il ne peut pas prendre, il perd le vela.</li>
+      <li>Pendant ce temps, le gagnant ne fait que déplacer ses pions, sans capturer, et laisse si possible une prise au perdant.</li>
+      <li>Quand le gagnant n'a plus que 5 pions (17 pris), on reprend les règles normales.</li>
+      <li>Si le perdant gagne le vela, il est quitte (afa-bela). Sinon, il peut redemander un vela.</li>
+    </ul>
+  </section>
+
+  <section id="dimy" class="card">
+    <h2>Fanoron-dimy (5 x 5)</h2>
+    <p>Les mêmes règles que le fanoron-tsivy (approche, retrait, chaînes, capture obligatoire) sur un plateau de 5 x 5 points, avec 12 pions chacun. Les parties sont plus courtes, et le vela n'y est pas utilisé.</p>
+  </section>
+
+  <section id="telo" class="card">
+    <h2>Fanoron-telo (3 x 3)</h2>
+    <ul>
+      <li>Chaque joueur a 3 pions. Les Blancs commencent.</li>
+      <li><strong>Pose</strong> : à tour de rôle, on pose un pion sur un point libre (clique le point, ou tape <code>b2</code>).</li>
+      <li><strong>Déplacement</strong> : quand les 6 pions sont posés, on déplace un de ses pions vers un point voisin libre, le long des lignes (glisse, clique, ou tape <code>a1-b2</code>).</li>
+      <li>Le premier qui aligne ses trois pions (rangée, colonne ou diagonale) gagne. Il n'y a pas de capture.</li>
+      <li>Un joueur bloqué perd ; la même position trois fois donne une nulle.</li>
+    </ul>
+  </section>
+
+  <section id="echecs" class="card">
+    <h2>Échecs</h2>
+    <ul>
+      <li>Le but est de mettre le roi adverse <strong>échec et mat</strong> : il est attaqué et ne peut plus s'échapper.</li>
+      <li>Seuls les coups légaux sont acceptés, y compris le roque (déplace le roi de deux cases), la prise en passant et la promotion (un choix de pièce s'affiche).</li>
+      <li>Nulle par pat, triple répétition, règle des 50 coups ou matériel insuffisant.</li>
+      <li>Saisie : <code>e2-e4</code> (de case à case), ou la notation courante : <code>e4</code>, <code>Cf3</code>. Lettres françaises : R roi, D dame, T tour, F fou, C cavalier. La notation anglaise (<code>Nf3</code>) marche aussi.</li>
+      <li>« Copier la partie » donne la partie au format PGN, lisible par les logiciels d'échecs.</li>
+    </ul>
+  </section>
+</main>
+<footer>Tsilavo Rakotondramanga</footer>
+</body>
+</html>

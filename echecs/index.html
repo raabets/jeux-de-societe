@@ -2,10 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232563eb%22/%3E%3Cg%20stroke%3D%22%23dcebfa%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%2020h40M12%2044h40M12%2020v24M32%2020v24M52%2020v24M12%2020l20%2024M32%2020%2012%2044M32%2020l20%2024M52%2020%2032%2044%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2244%22%20r%3D%227%22%20fill%3D%22%23fbfaf6%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2220%22%20r%3D%227%22%20fill%3D%22%232c2c2a%22%20stroke%3D%22%23dcebfa%22%20stroke-width%3D%222%22/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Échecs | Jeux de société</title>
 <meta name="description" content="Jouer aux échecs dans le navigateur, contre une IA à trois niveaux ou à deux.">
-<link rel="stylesheet" href="../css/style.css?v=4">
+<script src="../js/theme.js?v=1"></script>
+<link rel="stylesheet" href="../css/style.css?v=6">
 </head>
 <body>
 <header class="top">
@@ -32,6 +34,7 @@
     </div>
     <div class="actions">
       <button id="btnUndo" class="btn">Annuler</button>
+      <button id="btnHint" class="btn">Indice</button>
       <button id="btnNewAI" class="btn primary">Nouvelle partie contre l'IA</button>
       <button id="btnNew" class="btn">Nouvelle partie à deux</button>
       <button id="btnFlip" class="btn">Retourner l'échiquier</button>
@@ -63,6 +66,7 @@
     <div class="card">
       <h2>Coups joués</h2>
       <ol id="log" class="log chesslog"></ol>
+      <div class="row"><button id="btnPgn" class="btn">Copier la partie (PGN)</button></div>
     </div>
 
     <div class="card">
@@ -74,6 +78,11 @@
       </div>
     </div>
 
+    <div class="card">
+      <h2>Bilan contre l'IA</h2>
+      <div id="stats"></div>
+    </div>
+
     <details class="card rules">
       <summary>Règles en bref</summary>
       <ul>
@@ -82,12 +91,14 @@
         <li>Si le joueur au trait n'a aucun coup légal sans être en échec, c'est le pat : partie nulle.</li>
         <li>La partie est aussi nulle par triple répétition, règle des 50 coups ou matériel insuffisant.</li>
       </ul>
+      <a class="more" href="../regles.html#echecs">Mode d'emploi complet</a>
     </details>
   </aside>
 </main>
 
+<script src="../js/stats.js?v=1"></script>
 <script src="chess.js?v=1"></script>
 <script src="ai.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

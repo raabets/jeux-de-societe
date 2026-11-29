@@ -2,6 +2,8 @@
 
 Jeux de plateau jouables dans le navigateur, en HTML, CSS et JavaScript, sans étape de compilation. Ouvre `index.html` pour choisir un jeu.
 
+Commun à tous les jeux : thème minimaliste bleu avec mode jour, nuit ou automatique (`js/theme.js`), mode d'emploi complet (`regles.html`), bouton **Indice** (le coup que jouerait l'IA avancée) et **bilan contre l'IA** par jeu et par niveau (`js/stats.js`).
+
 ## Fanorona (`fanorona/`)
 
 La page `fanorona/index.html` propose trois variantes :
@@ -14,7 +16,8 @@ Pour chaque variante :
 
 - trois façons de jouer un coup : glisser le pion, cliquer le pion puis la destination, ou saisir le chemin (aperçu en direct pour tsivy et dimy) ;
 - une IA à trois niveaux (facile, intermédiaire, avancée) qui peut jouer les Blancs ou les Noirs, ou le mode deux joueurs ;
-- l'annulation et la sauvegarde automatique dans le navigateur.
+- l'annulation et la sauvegarde automatique dans le navigateur ;
+- la partie nulle quand la même position revient trois fois.
 
 Le moteur (`engine.js`, plateaux 9 x 5 et 5 x 5), l'IA (`ai.js`) et le fanoron-telo (`telo.js`) peuvent être testés avec Node.
 
@@ -24,7 +27,7 @@ Le moteur (`engine.js`, plateaux 9 x 5 et 5 x 5), l'IA (`ai.js`) et le fanoron-t
 - Échec, échec et mat, pat, et nulles (triple répétition, 50 coups, matériel insuffisant).
 - Glisser-déposer, clic-clic ou saisie (`e2-e4`, `e4`, `Cf3` en notation française ou `Nf3` en anglaise).
 - IA à trois niveaux : facile (souvent au hasard), intermédiaire (2 demi-coups), avancée (recherche alpha-bêta avec approfondissement progressif et prolongement sur les captures, environ 2 secondes par coup).
-- Liste des coups en notation française, pièces prises et avantage matériel, échiquier retournable.
+- Liste des coups en notation française, pièces prises et avantage matériel, échiquier retournable, copie de la partie au format PGN.
 
 La génération des coups légaux utilise [chess.js](https://github.com/jhlywa/chess.js) 0.10.3 (licence BSD, voir `echecs/chess.js-LICENSE.txt`), avec un petit accès rapide ajouté pour l'IA.
 

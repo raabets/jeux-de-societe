@@ -5,6 +5,7 @@
   var F = VARIANT === 'dimy' ? window.Fanorona.create(5, 5) : window.Fanorona;
   var SAVE_KEY = VARIANT === 'dimy' ? 'fanorona-dimy-v1' : 'fanorona-partie-v1';
   var VELA_OK = VARIANT === 'tsivy';
+  var GAME_ID = 'fanorona-' + VARIANT;
   var M = 50, S = 60; // marge et espacement du plateau SVG
   var NS = 'http://www.w3.org/2000/svg';
 
@@ -16,7 +17,16 @@
     s.ai = ai === undefined ? { color: 'b', level: 'intermediaire' } : ai;
     return s;
   }
-  function aiTurn() { return !!(state && state.ai && state.turn === state.ai.color && !state.winner); }
+  function over() { return !!(state && (state.winner || state.draw)); }
+  function aiTurn() { return !!(state && state.ai && state.turn === state.ai.color && !over()); }
+
+  /* Nulle quand la même position (même joueur au trait) revient pour la troisième fois. */
+  function checkRepetition() {
+    if (over() || state.chain) return;
+    var key = state.board.join(',') + state.turn, n = 1;
+    history.forEach(function (h) { if (h && !h.chain && h.turn === state.turn && h.board.join(',') + h.turn === key) n++; });
+    if (n >= 3) state.draw = true;
+  }
 
   var state, history = [], selected = -1, pending = null, lastCaptured = [], preview = null;
   var el = function (id) { return document.getElementById(id); };
@@ -77,7 +87,7 @@
     for (c = 0; c < F.COLS; c++) svgEl('text', { x: M + c * S, y: H - 14, 'text-anchor': 'middle' }, labels).textContent = F.LETTERS[c];
     for (r = 0; r < F.ROWS; r++) svgEl('text', { x: 22, y: M + (F.ROWS - 1 - r) * S + 5, 'text-anchor': 'middle' }, labels).textContent = r + 1;
 
-    var legal = (state.winner || preview) ? [] : F.legalMoves(state);
+    var legal = (over() || preview) ? [] : F.legalMoves(state);
     var movable = {};
     legal.forEach(function (m) { movable[m.from] = true; });
     if (state.chain && !preview) selected = state.chain.piece;
@@ -140,7 +150,7 @@
     if (e.button !== undefined && e.button !== 0) return;
     if (aiTurn()) { flash("C'est au tour de l'IA."); return; }
     if (preview) { el('moveInput').value = ''; preview = null; }
-    if (pending || state.winner) return;
+    if (pending || over()) return;
     var canMove = F.legalMoves(state).some(function (m) { return m.from === i; });
     if (!canMove) { onPiece(i); return; }
     e.preventDefault();
@@ -184,7 +194,7 @@
   function onPiece(i) {
     if (aiTurn()) return;
     if (preview) { el('moveInput').value = ''; preview = null; }
-    if (pending || state.winner) return;
+    if (pending || over()) return;
     if (state.chain) return;
     var can = F.legalMoves(state).some(function (m) { return m.from === i; });
     if (!can) {
@@ -240,7 +250,37 @@
     after();
   }
 
-  function after() { save(); render(); maybeAI(); }
+  function after() { checkRepetition(); recordIfOver(); save(); render(); maybeAI(); }
+
+  /* Bilan contre l'IA : chaque partie terminée est comptée une fois. */
+  function recordIfOver() {
+    if (!state.ai || !over() || state.recorded || !window.Bilan) return;
+    var res = state.draw ? 'draw' : (state.winner === state.ai.color ? 'loss' : 'win');
+    Bilan.record(GAME_ID, state.ai.level, res);
+    state.recorded = true;
+    Bilan.render(el('stats'), GAME_ID);
+  }
+
+  /* Indice : montre le tour que l'IA avancée jouerait à la place du joueur. */
+  var hintTimer;
+  function showHint() {
+    if (over() || aiTurn() || pending) return;
+    flash('Recherche du meilleur coup…');
+    setTimeout(function () {
+      var next = AI.choose(state, 'avance', F);
+      if (!next) return;
+      var me = state.turn, opp = me === 'w' ? 'b' : 'w', cap = [];
+      state.board.forEach(function (p, i) { if (p === opp && next.board[i] !== opp) cap.push(i); });
+      var txt = next.log.length > state.log.length ? next.log[next.log.length - 1].text : '';
+      el('moveInput').value = '';
+      preview = { hint: true, ok: true, path: next.lastPath || [], captured: cap, partial: state, text: txt };
+      selected = -1;
+      render();
+      flash('Indice : ' + txt);
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(function () { if (preview && preview.hint) { preview = null; render(); } }, 6000);
+    }, 30);
+  }
 
   /* ---------- Tour de l'IA ---------- */
   var aiBusy = false, aiToken = 0;
@@ -261,7 +301,7 @@
       before.board.forEach(function (p, i) { if (p === opp && next.board[i] !== opp) lastCaptured.push(i); });
       next.ai = before.ai;
       state = next; selected = -1; pending = null;
-      save(); render(); maybeAI();
+      checkRepetition(); save(); render(); maybeAI();
     }, 450);
   }
 
@@ -301,6 +341,8 @@
     el('aiColor').disabled = !state.ai;
     var status;
     var velaDone = state.winner && state.vela;
+    if (state.draw) status = 'Partie nulle : la même position est revenue trois fois.';
+    else
     if (velaDone && state.winner !== state.vela.winner) status = 'Vela réussi : ' + (state.ai && state.winner === state.ai.color ? "l'IA est quitte" : (state.ai ? 'tu es quitte' : (state.winner === 'w' ? 'les Blancs sont quittes' : 'les Noirs sont quittes'))) + ' (afa-bela). Place à une partie normale.';
     else if (velaDone) status = 'Le vela est perdu : ' + (state.winner === 'w' ? 'les Blancs' : 'les Noirs') + ' gardent leur avance. Le perdant peut redemander le vela.';
     else if (state.winner) status = state.ai ? (state.winner === state.ai.color ? "L'IA a gagné. Annuler ou Nouvelle partie pour ta revanche." : 'Bravo, tu as gagné !') : (state.winner === 'w' ? 'Les Blancs' : 'Les Noirs') + ' ont gagné.';
@@ -340,6 +382,7 @@
         : 'Vela, 2e phase : règles normales.';
     } else vi.hidden = true;
     el('btnUndo').disabled = history.length === 0;
+    el('btnHint').disabled = over() || aiTurn() || !!pending;
 
     var log = el('log'); log.innerHTML = '';
     var items = state.log.slice();
@@ -359,12 +402,13 @@
   /* Aperçu en direct : le plateau suit le chemin tapé, étape par étape. */
   function updatePreview() {
     var txt = el('moveInput').value;
-    if (!/[a-i][1-5]/i.test(txt) || pending || state.winner) { preview = null; render(); return; }
+    if (!/[a-i][1-5]/i.test(txt) || pending || over()) { preview = null; render(); return; }
     preview = F.playNotation(state, txt);
     render();
   }
   function previewStatus() {
     var p = preview;
+    if (p.hint) return 'Indice : ' + p.text + (p.captured.length ? ' (' + p.captured.length + ' pion' + (p.captured.length > 1 ? 's' : '') + ' pris)' : '') + '.';
     if (p.incomplete) return 'Aperçu : ' + F.name(p.path[0]) + ' sélectionné, indique la destination.';
     if (p.ok === false) return p.error;
     if (p.pendingChoice) return 'Ce pas peut capturer par approche ou par retrait : ajoute a ou r (ex. ' + F.name(p.pendingChoice.from) + '-' + F.name(p.pendingChoice.to) + 'r).';
@@ -406,6 +450,7 @@
       resetTo(v, 'Vela : les ' + loser + ' commencent et prennent un pion par tour.');
     });
     el('btnUndo').addEventListener('click', undo);
+    el('btnHint').addEventListener('click', showHint);
     el('btnNew').addEventListener('click', function () {
       aiToken++; aiBusy = false;
       resetTo(freshGame(null), 'Nouvelle partie à deux joueurs. Annuler ramène la partie précédente.');
@@ -440,6 +485,7 @@
     });
     window.addEventListener('hashchange', function () { var s = readHash(); if (s) resetTo(s, 'Position chargée depuis le lien.'); });
     if (location.hash) history_clearHash();
+    if (window.Bilan) Bilan.render(el('stats'), GAME_ID);
     render();
     maybeAI();
   });

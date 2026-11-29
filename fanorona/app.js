@@ -13,7 +13,7 @@
     return s;
   }
 
-  var state, history = [], selected = -1, pending = null, lastCaptured = [];
+  var state, history = [], selected = -1, pending = null, lastCaptured = [], preview = null;
   var el = function (id) { return document.getElementById(id); };
 
   function X(i) { return M + F.col(i) * S; }
@@ -50,6 +50,7 @@
   }
 
   function drawBoard() {
+    var view = preview ? (preview.state || preview.partial || state) : state;
     var svg = el('board');
     svg.innerHTML = '';
     var W = M * 2 + (F.COLS - 1) * S, H = M * 2 + (F.ROWS - 1) * S;
@@ -67,29 +68,37 @@
     for (c = 0; c < F.COLS; c++) svgEl('text', { x: M + c * S, y: H - 14, 'text-anchor': 'middle' }, labels).textContent = 'abcdefghi'[c];
     for (r = 0; r < F.ROWS; r++) svgEl('text', { x: 22, y: M + (F.ROWS - 1 - r) * S + 5, 'text-anchor': 'middle' }, labels).textContent = r + 1;
 
-    var legal = state.winner ? [] : F.legalMoves(state);
+    var legal = (state.winner || preview) ? [] : F.legalMoves(state);
     var movable = {};
     legal.forEach(function (m) { movable[m.from] = true; });
-    if (state.chain) selected = state.chain.piece;
+    if (state.chain && !preview) selected = state.chain.piece;
 
     var fx = svgEl('g', {}, svg);
-    // Pions capturés au dernier coup
-    lastCaptured.forEach(function (i) {
+    // Tracé : aperçu de la saisie, chaîne en cours, ou dernier coup
+    var path = null, pathCls = 'path';
+    if (preview && preview.path && preview.path.length) { path = preview.path; pathCls = 'path preview' + (preview.ok === false && !preview.incomplete ? ' bad' : ''); }
+    else if (state.curPath) path = state.curPath;
+    else if (state.lastPath) { path = state.lastPath; pathCls = 'path last'; }
+    if (path) {
+      if (path.length > 1) svgEl('polyline', { points: path.map(function (i) { return X(i) + ',' + Y(i); }).join(' '), class: pathCls }, fx);
+      path.forEach(function (i, k) {
+        svgEl('circle', { cx: X(i), cy: Y(i), r: k === 0 ? 7 : 5, class: 'step ' + pathCls }, fx);
+      });
+    }
+    // Pions capturés (aperçu ou dernier coup)
+    (preview ? (preview.captured || []) : lastCaptured).forEach(function (i) {
       svgEl('circle', { cx: X(i), cy: Y(i), r: 17, class: 'ghost' }, fx);
-    });
-    // Trajet de la chaîne en cours
-    if (state.chain) state.chain.visited.forEach(function (i) {
-      svgEl('circle', { cx: X(i), cy: Y(i), r: 6, class: 'visited' }, fx);
+      svgEl('path', { d: 'M' + (X(i) - 8) + ' ' + (Y(i) - 8) + 'l16 16M' + (X(i) + 8) + ' ' + (Y(i) - 8) + 'l-16 16', class: 'cross' }, fx);
     });
 
     var groupsA = pending ? pending.approach : [], groupsR = pending ? pending.withdrawal : [];
 
     var pieces = svgEl('g', {}, svg);
-    state.board.forEach(function (p, i) {
+    view.board.forEach(function (p, i) {
       if (!p) return;
       var cls = 'piece ' + (p === 'w' ? 'white' : 'black');
       if (movable[i] && !pending) cls += ' movable';
-      if (i === selected) cls += ' selected';
+      if (i === selected && !preview) cls += ' selected';
       if (groupsA.indexOf(i) >= 0) cls += ' choiceA';
       if (groupsR.indexOf(i) >= 0) cls += ' choiceR';
       var g = svgEl('circle', { cx: X(i), cy: Y(i), r: 19, class: cls, 'data-i': i }, pieces);
@@ -97,7 +106,7 @@
     });
 
     // Destinations possibles du pion sélectionné
-    if (selected >= 0 && !pending) {
+    if (selected >= 0 && !pending && !preview) {
       legal.filter(function (m) { return m.from === selected; }).forEach(function (m) {
         var t = svgEl('circle', { cx: X(m.to), cy: Y(m.to), r: F.isCapture(m) ? 13 : 9, class: 'target' + (F.isCapture(m) ? ' capture' : '') }, svg);
         t.addEventListener('click', function () { onTarget(m); });
@@ -107,6 +116,7 @@
 
   /* ---------- Interactions ---------- */
   function onPiece(i) {
+    if (preview) { el('moveInput').value = ''; preview = null; }
     if (pending || state.winner) return;
     if (state.chain) return;
     var can = F.legalMoves(state).some(function (m) { return m.from === i; });
@@ -191,10 +201,12 @@
     el('label').textContent = state.label || 'Partie libre';
     var status;
     if (state.winner) status = (state.winner === 'w' ? 'Les Blancs' : 'Les Noirs') + ' ont gagné.';
+    else if (preview) status = previewStatus();
     else if (pending) status = 'Approche ou retrait ? Choisis le groupe à capturer.';
     else if (state.chain) status = 'Chaîne en cours : continue avec ' + F.name(state.chain.piece) + ' ou arrête-toi.';
     else status = 'Au tour des ' + (state.turn === 'w' ? 'Blancs' : 'Noirs') + (F.legalMoves(state).some(F.isCapture) ? ' (capture obligatoire)' : '') + '.';
     el('status').textContent = status;
+    el('status').className = preview && preview.ok === false && !preview.incomplete ? 'bad' : '';
     el('turnDot').className = 'dot ' + (state.turn === 'w' ? 'white' : 'black');
 
     el('choice').hidden = !pending;
@@ -219,6 +231,23 @@
 
   /* ---------- Coup saisi au clavier (par ex. celui de Claude) ---------- */
   var queued = null;
+
+  /* Aperçu en direct : le plateau suit le chemin tapé, étape par étape. */
+  function updatePreview() {
+    var txt = el('moveInput').value;
+    if (!/[a-i][1-5]/i.test(txt) || pending || state.winner) { preview = null; render(); return; }
+    preview = F.playNotation(state, txt);
+    render();
+  }
+  function previewStatus() {
+    var p = preview;
+    if (p.incomplete) return 'Aperçu : ' + F.name(p.path[0]) + ' sélectionné, indique la destination.';
+    if (p.ok === false) return p.error;
+    if (p.pendingChoice) return 'Ce pas peut capturer par approche ou par retrait : ajoute a ou r (ex. ' + F.name(p.pendingChoice.from) + '-' + F.name(p.pendingChoice.to) + 'r).';
+    var n = (p.captured || []).length;
+    return 'Aperçu : ' + (n ? n + ' pion' + (n > 1 ? 's' : '') + ' capturé' + (n > 1 ? 's' : '') : 'aucune capture') +
+      (p.canContinue ? ', la chaîne peut continuer' : '') + '. Entrée pour jouer, Échap pour effacer.';
+  }
   function playTyped() {
     var txt = el('moveInput').value;
     if (!txt.trim()) return;
@@ -226,7 +255,8 @@
     var r = F.playNotation(state, txt);
     if (!r.ok) { flash(r.error); return; }
     history.push(before);
-    state = r.state; lastCaptured = [];
+    state = r.state; lastCaptured = r.captured || [];
+    preview = null;
     if (r.pendingChoice) { pending = r.pendingChoice; queued = r.rest; }
     el('moveInput').value = '';
     selected = -1;
@@ -249,7 +279,11 @@
       copy(location.href.split('#')[0] + '#' + encodeURIComponent(F.exportText(state)), 'Lien de la position copié.');
     });
     el('btnPlay').addEventListener('click', playTyped);
-    el('moveInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') playTyped(); });
+    el('moveInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') playTyped();
+      if (e.key === 'Escape') { el('moveInput').value = ''; updatePreview(); }
+    });
+    el('moveInput').addEventListener('input', updatePreview);
     el('btnImport').addEventListener('click', function () {
       var s = F.importText(el('exportBox').value);
       if (!s) { flash('Position illisible. Format : Trait : Blancs | Blancs : a1 b2 | Noirs : c4 d5'); return; }

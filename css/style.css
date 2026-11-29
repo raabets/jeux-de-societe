@@ -59,7 +59,16 @@ a { color: var(--dark); }
 .target.capture { fill: var(--capture); opacity: .75; }
 .target:hover { opacity: 1; }
 .ghost { fill: none; stroke: var(--capture); stroke-width: 2; stroke-dasharray: 4 4; }
-.visited { fill: var(--approach); opacity: .6; }
+.path { fill: none; stroke: var(--dark); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+.path.last { stroke: var(--muted); opacity: .45; stroke-dasharray: 2 9; }
+.path.preview { stroke: var(--approach); opacity: .9; }
+.path.bad { stroke: var(--capture); }
+circle.step { fill: var(--dark); stroke: none; opacity: .8; }
+circle.step.last { fill: var(--muted); opacity: .5; }
+circle.step.preview { fill: var(--approach); opacity: 1; }
+circle.step.bad { fill: var(--capture); }
+.cross { stroke: var(--capture); stroke-width: 3; stroke-linecap: round; }
+#status.bad { color: var(--capture); }
 
 .actions, .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .btn {

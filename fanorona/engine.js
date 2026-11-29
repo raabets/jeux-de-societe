@@ -90,7 +90,8 @@
       board: s.board.slice(), turn: s.turn,
       chain: s.chain ? { piece: s.chain.piece, visited: s.chain.visited.slice(), lastDir: s.chain.lastDir.slice() } : null,
       log: s.log.slice(), current: s.current ? s.current.slice() : null,
-      winner: s.winner || null, label: s.label || ''
+      winner: s.winner || null, label: s.label || '',
+      curPath: s.curPath ? s.curPath.slice() : null, lastPath: s.lastPath ? s.lastPath.slice() : null
     };
   }
 
@@ -112,6 +113,8 @@
     var token = name(move.to) + (ambiguous ? (kind === 'A' ? 'a' : 'r') : '');
     if (!s.current) s.current = [name(move.from)];
     s.current.push(token);
+    if (!s.curPath) s.curPath = [move.from];
+    s.curPath.push(move.to);
 
     if (cap.length) {
       var visited = s.chain ? s.chain.visited.slice() : [move.from];
@@ -129,6 +132,8 @@
     var s = cloneState(state);
     if (s.current) s.log.push({ player: s.turn, text: s.current.join('-') });
     s.current = null;
+    if (s.curPath) s.lastPath = s.curPath;
+    s.curPath = null;
     s.chain = null;
     s.turn = other(s.turn);
     if (!s.winner) {
@@ -146,25 +151,33 @@
      Renvoie { state, ok, error?, pendingChoice? } */
   function playNotation(state, text) {
     var tokens = String(text).toLowerCase().match(/[a-i][1-5][ar]?/g);
-    if (!tokens || tokens.length < 2) return { ok: false, error: 'Coup illisible. Exemple : g2-f2-g3' };
+    if (!tokens || tokens.length < 1) return { ok: false, error: 'Coup illisible. Exemple : g2-f2-g3' };
+    if (tokens.length < 2) {
+      var only = parseSquare(tokens[0].slice(0, 2));
+      if (state.board[only] !== state.turn) return { ok: false, error: name(only) + " n'est pas un pion du joueur qui a le trait.", path: [] };
+      return { ok: false, incomplete: true, error: 'Indique la destination.', path: [only], captured: [] };
+    }
     var s = state;
     var start = parseSquare(tokens[0].slice(0, 2));
     if (s.chain && s.chain.piece !== start) return { ok: false, error: 'Une chaîne est en cours avec le pion ' + name(s.chain.piece) + '.' };
     if (s.board[start] !== s.turn) return { ok: false, error: name(start) + " n'est pas un pion du joueur qui a le trait." };
-    var cur = start;
+    var cur = start, captured = [], path = [start];
     for (var k = 1; k < tokens.length; k++) {
       var to = parseSquare(tokens[k].slice(0, 2));
       var kind = tokens[k][2] === 'a' ? 'A' : tokens[k][2] === 'r' ? 'R' : null;
       if (k > 1 && (!s.chain || s.chain.piece !== cur || s.turn !== state.turn)) return { ok: false, error: 'La chaîne ne peut pas continuer après ' + name(cur) + '.' };
       var m = legalMoves(s).filter(function (x) { return x.from === cur && x.to === to; })[0];
-      if (!m) return { ok: false, error: name(cur) + '-' + name(to) + " n'est pas un coup légal ici." };
+      if (!m) return { ok: false, error: name(cur) + '-' + name(to) + " n'est pas un coup légal ici.", partial: s, captured: captured, path: path };
       var r = play(s, m, kind);
-      if (r.needChoice) return { ok: true, state: s, pendingChoice: m, rest: tokens.slice(k + 1) };
+      if (r.needChoice) return { ok: true, state: s, pendingChoice: m, rest: tokens.slice(k + 1), captured: captured, path: path };
       s = r.state;
+      captured = captured.concat(r.captured);
+      path.push(to);
       cur = to;
     }
+    var chainOpen = !!s.chain && s.turn === state.turn;
     if (s.chain) s = endTurn(s);
-    return { ok: true, state: s };
+    return { ok: true, state: s, captured: captured, path: path, canContinue: chainOpen };
   }
 
   /* Texte de position, lisible et recopiable. */

@@ -44,14 +44,15 @@ a { color: var(--dark); }
 @media (max-width: 900px) { .game { grid-template-columns: 1fr; } }
 .board-wrap { background: var(--white); border-radius: 16px; padding: 14px; }
 .bar { display: flex; align-items: center; gap: 10px; font-weight: 600; margin: 2px 4px 10px; min-height: 1.5em; }
-#board { width: 100%; height: auto; display: block; user-select: none; -webkit-tap-highlight-color: transparent; }
+#board { width: 100%; height: auto; display: block; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
 .plank { fill: var(--wood); }
 .lines line { stroke: var(--wood-line); stroke-width: 2; stroke-linecap: round; }
 .labels text { font-size: 15px; fill: var(--wood-line); font-weight: 600; }
 .piece { stroke-width: 2; cursor: default; transition: r .1s; }
 .piece.white { fill: #fbfaf6; stroke: #3d3d3a; }
 .piece.black { fill: #2c2c2a; stroke: #111; }
-.piece.movable { cursor: pointer; stroke: var(--dark); stroke-width: 4; }
+.piece.dragging { cursor: grabbing; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+.piece.movable { cursor: grab; stroke: var(--dark); stroke-width: 4; }
 .piece.selected { stroke: var(--approach); stroke-width: 5; }
 .piece.choiceA { stroke: var(--approach); stroke-width: 6; }
 .piece.choiceR { stroke: var(--withdraw); stroke-width: 6; }

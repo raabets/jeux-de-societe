@@ -102,7 +102,7 @@
       if (groupsA.indexOf(i) >= 0) cls += ' choiceA';
       if (groupsR.indexOf(i) >= 0) cls += ' choiceR';
       var g = svgEl('circle', { cx: X(i), cy: Y(i), r: 19, class: cls, 'data-i': i }, pieces);
-      g.addEventListener('click', function () { onPiece(i); });
+      g.addEventListener('pointerdown', function (e) { startDrag(e, i); });
     });
 
     // Destinations possibles du pion sélectionné
@@ -111,6 +111,62 @@
         var t = svgEl('circle', { cx: X(m.to), cy: Y(m.to), r: F.isCapture(m) ? 13 : 9, class: 'target' + (F.isCapture(m) ? ' capture' : '') }, svg);
         t.addEventListener('click', function () { onTarget(m); });
       });
+    }
+  }
+
+  /* ---------- Glisser-déposer (souris ou doigt) ---------- */
+  var drag = null;
+  function svgPoint(e) {
+    var svg = el('board'), pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  function nearestPoint(p) {
+    var c = Math.round((p.x - M) / S), r = F.ROWS - 1 - Math.round((p.y - M) / S);
+    if (c < 0 || c >= F.COLS || r < 0 || r >= F.ROWS) return -1;
+    var i = F.idx(c, r);
+    return Math.hypot(p.x - X(i), p.y - Y(i)) <= S * 0.45 ? i : -1;
+  }
+  function startDrag(e, i) {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (preview) { el('moveInput').value = ''; preview = null; }
+    if (pending || state.winner) return;
+    var canMove = F.legalMoves(state).some(function (m) { return m.from === i; });
+    if (!canMove) { onPiece(i); return; }
+    e.preventDefault();
+    var wasSelected = selected === i;
+    selected = i;
+    render();
+    var svg = el('board');
+    var circle = svg.querySelector('circle.piece[data-i="' + i + '"]');
+    if (!circle) return;
+    svg.appendChild(circle); // passe au premier plan
+    circle.classList.add('dragging');
+    drag = { i: i, circle: circle, start: svgPoint(e), moved: false, wasSelected: wasSelected };
+    try { svg.setPointerCapture(e.pointerId); } catch (err) { }
+  }
+  function moveDrag(e) {
+    if (!drag) return;
+    var p = svgPoint(e);
+    if (!drag.moved && Math.hypot(p.x - drag.start.x, p.y - drag.start.y) > 6) drag.moved = true;
+    if (drag.moved) { drag.circle.setAttribute('cx', p.x); drag.circle.setAttribute('cy', p.y); }
+  }
+  function endDrag(e) {
+    if (!drag) return;
+    var d = drag; drag = null;
+    if (!d.moved) {
+      // Simple clic : sélectionne ou désélectionne, puis on clique la destination.
+      if (d.wasSelected && !state.chain) selected = -1;
+      render();
+      return;
+    }
+    var to = nearestPoint(svgPoint(e));
+    var m = F.legalMoves(state).filter(function (x) { return x.from === d.i && x.to === to; })[0];
+    if (m) onTarget(m);
+    else {
+      if (to >= 0 && to !== d.i) flash(F.name(d.i) + '-' + F.name(to) + " n'est pas un coup légal.");
+      if (!state.chain) selected = -1;
+      render();
     }
   }
 
@@ -266,6 +322,9 @@
   /* ---------- Démarrage ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     state = load();
+    el('board').addEventListener('pointermove', moveDrag);
+    el('board').addEventListener('pointerup', endDrag);
+    el('board').addEventListener('pointercancel', function () { if (drag) { drag = null; render(); } });
     el('btnA').addEventListener('click', function () { choose('A'); });
     el('btnR').addEventListener('click', function () { choose('R'); });
     el('btnStop').addEventListener('click', stopChain);

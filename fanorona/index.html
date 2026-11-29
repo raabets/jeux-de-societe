@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fanorona | Jeux de société</title>
+<meta name="description" content="Plateau de fanorona interactif : approche, retrait, chaînes de captures, partie à deux sur le même appareil.">
+<link rel="stylesheet" href="../css/style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../">Jeux de société</a>
+  <h1>Fanorona</h1>
+</header>
+
+<main class="game">
+  <section class="board-wrap">
+    <div class="bar">
+      <span id="turnDot" class="dot white"></span>
+      <span id="status">Chargement…</span>
+    </div>
+    <svg id="board" role="img" aria-label="Plateau de fanorona"></svg>
+    <div id="choice" class="choice" hidden>
+      <span>Ce coup peut capturer de deux façons :</span>
+      <button id="btnA" class="btn a">Approche</button>
+      <button id="btnR" class="btn r">Retrait</button>
+    </div>
+    <div class="actions">
+      <button id="btnStop" class="btn primary" hidden>Terminer la chaîne</button>
+      <button id="btnUndo" class="btn">Annuler</button>
+      <button id="btnNew" class="btn">Nouvelle partie</button>
+      <button id="btnClaude" class="btn">Partie avec Claude</button>
+    </div>
+    <div id="flash" class="flash" hidden></div>
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <p id="label" class="label"></p>
+      <div class="score">
+        <div><span class="dot white"></span> Blancs <strong id="scoreW">0</strong></div>
+        <div><span class="dot black"></span> Noirs <strong id="scoreB">0</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Coups joués</h2>
+      <ol id="log" class="log"></ol>
+    </div>
+
+    <div class="card">
+      <h2>Jouer à distance</h2>
+      <p class="hint">Saisis un coup reçu, par exemple <code>g2-f2-g3</code>. Ajoute <code>a</code> (approche) ou <code>r</code> (retrait) si le coup peut capturer des deux façons : <code>b2-b3r</code>.</p>
+      <div class="row">
+        <input id="moveInput" type="text" placeholder="e4-e3" autocomplete="off" spellcheck="false">
+        <button id="btnPlay" class="btn primary">Jouer</button>
+      </div>
+      <p class="hint">Position actuelle (à copier dans la conversation, ou à modifier puis charger) :</p>
+      <textarea id="exportBox" rows="4" spellcheck="false"></textarea>
+      <div class="row">
+        <button id="btnCopy" class="btn">Copier la position</button>
+        <button id="btnLink" class="btn">Copier le lien</button>
+        <button id="btnImport" class="btn">Charger</button>
+      </div>
+    </div>
+
+    <details class="card rules">
+      <summary>Règles en bref</summary>
+      <ul>
+        <li>On déplace un pion d'un point vers un point libre voisin, en suivant les lignes. Les diagonales n'existent qu'à certains points.</li>
+        <li><strong>Approche</strong> : en arrivant au contact d'un pion adverse dans l'axe du déplacement, on capture toute la file adverse qui suit.</li>
+        <li><strong>Retrait</strong> : en s'éloignant d'un pion adverse dans l'axe du déplacement, on capture toute la file adverse derrière soi.</li>
+        <li>La capture est obligatoire quand elle est possible.</li>
+        <li>Après une capture, le même pion peut enchaîner d'autres captures, sans repasser par un point déjà visité et sans repartir deux fois de suite dans la même direction. On peut s'arrêter à tout moment.</li>
+        <li>Celui qui prend tous les pions adverses gagne.</li>
+      </ul>
+    </details>
+  </aside>
+</main>
+
+<script src="engine.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

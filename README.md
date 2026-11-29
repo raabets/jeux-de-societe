@@ -1,5 +1,7 @@
 # Jeux de société
 
+**Jouer en ligne : https://raabets.github.io/jeux-de-societe/**
+
 Jeux de plateau jouables dans le navigateur, en HTML, CSS et JavaScript, sans étape de compilation. Ouvre `index.html` pour choisir un jeu.
 
 Commun à tous les jeux : avatars des joueurs (`js/avatar.js`), bouton Quitter avec ou sans enregistrement et reprise de la partie au retour (`js/session.js`), thème minimaliste bleu avec mode jour, nuit ou automatique (`js/theme.js`), mode d'emploi complet (`regles.html`), bouton **Indice** (le coup que jouerait l'IA avancée) et **bilan contre l'IA** par jeu et par niveau (`js/stats.js`), barre de navigation entre les pages, et comptes joueurs facultatifs (voir plus bas).

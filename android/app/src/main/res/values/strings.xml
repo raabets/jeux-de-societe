@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Jeux de société</string>
+    <string name="offline">Pas de connexion internet. Les jeux déjà ouverts une fois restent jouables hors ligne ; réessaie quand la connexion revient.</string>
+</resources>

@@ -9,9 +9,40 @@
     else document.documentElement.removeAttribute('data-mode');
   }
   apply(get());
+  // Dans l'application Android (WebView) : pas de bouton d'installation ni de lien vers l'APK.
+  if (/JeuxApp/.test(navigator.userAgent)) document.documentElement.className += ' in-app';
   /* Racine du site, déduite de l'adresse de ce script (js/theme.js ou ../js/theme.js). */
   var me = document.currentScript && document.currentScript.getAttribute('src') || 'js/theme.js';
   var ROOT = me.replace(/js\/theme\.js.*$/, '');
+
+  /* Application installable (PWA) : manifeste, couleur de la barre, icône, et service worker pour le hors-ligne. */
+  (function () {
+    var head = document.head;
+    function add(tag, attrs) { var n = document.createElement(tag); for (var k in attrs) n.setAttribute(k, attrs[k]); head.appendChild(n); }
+    add('link', { rel: 'manifest', href: ROOT + 'manifest.webmanifest' });
+    add('meta', { name: 'theme-color', content: '#2563eb' });
+    add('link', { rel: 'apple-touch-icon', href: ROOT + 'icons/apple-touch-icon.png' });
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () { }); });
+    }
+    // Bouton « Installer l'application » (page d'accueil), quand le navigateur le permet.
+    var deferred = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); deferred = e;
+      var b = document.getElementById('btnInstall'); if (b) b.hidden = false;
+    });
+    window.addEventListener('appinstalled', function () { var b = document.getElementById('btnInstall'); if (b) b.hidden = true; deferred = null; });
+    document.addEventListener('DOMContentLoaded', function () {
+      var b = document.getElementById('btnInstall');
+      if (!b) return;
+      b.hidden = !deferred;
+      b.addEventListener('click', function () {
+        if (!deferred) return;
+        deferred.prompt();
+        deferred.userChoice.then(function () { deferred = null; b.hidden = true; });
+      });
+    });
+  })();
 
   document.addEventListener('DOMContentLoaded', function () {
     var header = document.querySelector('header.top');

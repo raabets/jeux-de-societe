@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'mg.tsilavo.jeux'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'mg.tsilavo.jeux'
+        minSdk 24
+        targetSdk 34
+        // Numéro de version = numéro de la compilation GitHub : chaque nouvel APK s'installe par-dessus l'ancien.
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName "1.0.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+    }
+
+    // Usage personnel : clé de signature fixe (mots de passe Android standard), pour pouvoir mettre l'application à jour.
+    signingConfigs {
+        perso {
+            storeFile rootProject.file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.perso
+        }
+        debug {
+            signingConfig signingConfigs.perso
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}

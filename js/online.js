@@ -167,6 +167,7 @@
   /* ---------- Interface ---------- */
   function share() {
     var url = link();
+    if (root.JeuxApp && JeuxApp.share) { JeuxApp.share(myName() + ' t’invite à une partie de ' + (A.title || 'jeu') + ' : ' + url); return; } // application Android
     if (navigator.share) { navigator.share({ title: 'Partie de ' + (A.title || 'jeu'), text: myName() + ' t’invite à jouer', url: url }).catch(function () { copyLink(); }); return; }
     copyLink();
   }

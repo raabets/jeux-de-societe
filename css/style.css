@@ -374,3 +374,8 @@ body.replaying .board-wrap > .actions, body.replaying #choice { display: none; }
 .on-pick label { margin-right: 14px; white-space: nowrap; }
 .online-mode .opp, .online-mode .level-hint, .online-mode #btnUndo, .online-mode #btnHint, .online-mode #btnNewAI, .online-mode #btnNew,
 .online-mode #btnImport, .online-mode #btnOnline { display: none !important; }
+.install-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 6px; }
+.install-row[hidden], .install-row .btn[hidden] { display: none; }
+.apk-link { font-size: .92rem; }
+.in-app .install-row { display: none; }
+@media (display-mode: standalone) { .install-row { display: none; } }

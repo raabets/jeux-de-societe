@@ -41,6 +41,12 @@ La génération des coups légaux utilise [chess.js](https://github.com/jhlywa/c
 - En fin de manche : manche suivante, revoir la manche pas à pas, enregistrer et quitter, ou quitter.
 - Moteur et IA dans `domino/domino.js`, testables avec Node.
 
+## Application (téléphone et ordinateur)
+
+- **Installer depuis le navigateur** (PWA) : sur la page d'accueil, bouton *Installer l'application*, ou menu du navigateur > *Installer* / *Ajouter à l'écran d'accueil*. Le site s'ouvre alors en plein écran avec son icône, et les jeux déjà ouverts une fois restent jouables hors ligne (`manifest.webmanifest`, `sw.js`).
+- **Application Android** (usage personnel) : [jeux-de-societe.apk](https://github.com/raabets/jeux-de-societe/releases/latest/download/jeux-de-societe.apk). Le dossier `android/` contient une petite application Java qui ouvre le site en plein écran ; GitHub Actions la compile et la publie dans les *Releases* à chaque modification de `android/` (`.github/workflows/android.yml`). Les jeux se mettent à jour avec le site, sans réinstaller l'APK. Les liens d'invitation peuvent s'ouvrir directement dans l'application.
+- L'APK est signé avec une clé de développement fixe (`android/debug.keystore`, mots de passe Android standard) pour que chaque nouvelle version s'installe par-dessus la précédente. Elle convient à un usage personnel, pas à une publication sur le Play Store.
+
 ## Comptes joueurs (facultatif)
 
 Sans compte, tout fonctionne avec les sauvegardes du navigateur. Avec un compte (page **Mon compte**) :

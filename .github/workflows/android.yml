@@ -1,0 +1,51 @@
+﻿# Construit l'application Android (APK) et la publie dans les Releases du dépôt.
+# Lien direct vers la dernière version :
+# https://github.com/raabets/jeux-de-societe/releases/latest/download/jeux-de-societe.apk
+name: Application Android
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Construire l'APK
+        run: gradle -p android assembleRelease --no-daemon
+
+      - name: Préparer le fichier
+        run: cp android/app/build/outputs/apk/release/app-release.apk jeux-de-societe.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jeux-de-societe-apk
+          path: jeux-de-societe.apk
+
+      - name: Publier dans les Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-${{ github.run_number }}
+          name: Application Android (version ${{ github.run_number }})
+          body: |
+            Application Android des jeux de société (usage personnel).
+            Sur le téléphone : télécharger jeux-de-societe.apk, l'ouvrir et autoriser l'installation.
+            L'application ouvre https://raabets.github.io/jeux-de-societe/ : les jeux se mettent à jour sans réinstaller l'APK.
+          files: jeux-de-societe.apk
+          make_latest: true

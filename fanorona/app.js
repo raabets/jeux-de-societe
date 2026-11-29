@@ -292,15 +292,22 @@
     el('label').textContent = state.ai
       ? 'Toi (' + (state.ai.color === 'b' ? 'Blancs' : 'Noirs') + ") contre l'IA " + LEVEL_NAMES[state.ai.level]
       : (state.label || 'Deux joueurs');
+    if (state.vela) el('label').textContent += ' · vela';
     el('opponent').value = state.ai ? state.ai.level : '';
     el('aiColor').value = state.ai ? state.ai.color : 'b';
     el('aiColor').disabled = !state.ai;
     var status;
-    if (state.winner) status = state.ai ? (state.winner === state.ai.color ? "L'IA a gagné. Annuler ou Nouvelle partie pour ta revanche." : 'Bravo, tu as gagné !') : (state.winner === 'w' ? 'Les Blancs' : 'Les Noirs') + ' ont gagné.';
+    var velaDone = state.winner && state.vela;
+    if (velaDone && state.winner !== state.vela.winner) status = 'Vela réussi : ' + (state.ai && state.winner === state.ai.color ? "l'IA est quitte" : (state.ai ? 'tu es quitte' : (state.winner === 'w' ? 'les Blancs sont quittes' : 'les Noirs sont quittes'))) + ' (afa-bela). Place à une partie normale.';
+    else if (velaDone) status = 'Le vela est perdu : ' + (state.winner === 'w' ? 'les Blancs' : 'les Noirs') + ' gardent leur avance. Le perdant peut redemander le vela.';
+    else if (state.winner) status = state.ai ? (state.winner === state.ai.color ? "L'IA a gagné. Annuler ou Nouvelle partie pour ta revanche." : 'Bravo, tu as gagné !') : (state.winner === 'w' ? 'Les Blancs' : 'Les Noirs') + ' ont gagné.';
     else if (preview) status = previewStatus();
     else if (pending) status = 'Approche ou retrait ? Choisis le groupe à capturer.';
     else if (state.chain) status = 'Chaîne en cours : continue avec ' + F.name(state.chain.piece) + ' ou arrête-toi.';
     else if (aiTurn()) status = "L'IA réfléchit…";
+    else if (F.velaActive(state)) status = (state.turn === 'w' ? 'Blancs' : 'Noirs') + (state.turn === state.vela.winner
+      ? ' : déplace un pion sans capturer, en laissant une prise.'
+      : ' : prends exactement un pion.');
     else status = 'Au tour des ' + (state.turn === 'w' ? 'Blancs' : 'Noirs') + (F.legalMoves(state).some(F.isCapture) ? ' (capture obligatoire)' : '') + '.';
     el('status').textContent = status;
     el('status').className = preview && preview.ok === false && !preview.incomplete ? 'bad' : '';
@@ -312,6 +319,23 @@
       el('btnR').textContent = 'Retrait (' + pending.withdrawal.length + ')';
     }
     el('btnStop').hidden = !state.chain || !!pending;
+    // Vela : proposé après une partie normale, ou après un vela que le perdant n'a pas réussi.
+    var canVela = !!state.winner && (!state.vela || state.winner === state.vela.winner);
+    el('btnVela').hidden = !canVela;
+    if (canVela) {
+      var loser = state.winner === 'w' ? 'b' : 'w';
+      el('btnVela').textContent = state.ai
+        ? (loser === state.ai.color ? "L'IA demande le vela" : 'Demander le vela')
+        : 'Vela pour les ' + (loser === 'w' ? 'Blancs' : 'Noirs');
+    }
+    var vi = el('velaInfo');
+    if (state.vela) {
+      var taken = 22 - F.count(state.board, state.vela.winner);
+      vi.hidden = false;
+      vi.textContent = state.vela.phase === 1
+        ? 'Vela, 1re phase : ' + Math.min(taken, 17) + ' / 17 pions pris au gagnant.'
+        : 'Vela, 2e phase : règles normales.';
+    } else vi.hidden = true;
     el('btnUndo').disabled = history.length === 0;
 
     var log = el('log'); log.innerHTML = '';
@@ -370,6 +394,14 @@
     el('btnA').addEventListener('click', function () { choose('A'); });
     el('btnR').addEventListener('click', function () { choose('R'); });
     el('btnStop').addEventListener('click', stopChain);
+    el('btnVela').addEventListener('click', function () {
+      if (!state.winner) return;
+      aiToken++; aiBusy = false;
+      var v = F.newVela(state.winner);
+      v.ai = state.ai;
+      var loser = v.turn === 'w' ? 'Blancs' : 'Noirs';
+      resetTo(v, 'Vela : les ' + loser + ' commencent et prennent un pion par tour.');
+    });
     el('btnUndo').addEventListener('click', undo);
     el('btnNew').addEventListener('click', function () {
       aiToken++; aiBusy = false;

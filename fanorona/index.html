@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fanorona | Jeux de société</title>
 <meta name="description" content="Plateau de fanorona interactif : approche, retrait, chaînes de captures, partie à deux sur le même appareil.">
-<link rel="stylesheet" href="../css/style.css?v=2">
+<link rel="stylesheet" href="../css/style.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -27,6 +27,7 @@
     </div>
     <div class="actions">
       <button id="btnStop" class="btn primary" hidden>Terminer la chaîne</button>
+      <button id="btnVela" class="btn vela" hidden>Le perdant demande le vela</button>
       <button id="btnUndo" class="btn">Annuler</button>
       <button id="btnNewAI" class="btn primary">Nouvelle partie contre l'IA</button>
       <button id="btnNew" class="btn">Nouvelle partie à deux</button>
@@ -53,6 +54,7 @@
           </select>
         </label>
       </div>
+      <p id="velaInfo" class="vela-info" hidden></p>
       <div class="score">
         <div><span class="dot white"></span> Blancs <strong id="scoreW">0</strong></div>
         <div><span class="dot black"></span> Noirs <strong id="scoreB">0</strong></div>
@@ -90,12 +92,20 @@
         <li>Après une capture, le même pion peut enchaîner d'autres captures, sans repasser par un point déjà visité et sans repartir deux fois de suite dans la même direction. On peut s'arrêter à tout moment.</li>
         <li>Celui qui prend tous les pions adverses gagne.</li>
       </ul>
+      <h3>Le vela</h3>
+      <ul>
+        <li>Après une défaite, le perdant peut demander le vela pour rattraper sa perte. Il commence la partie.</li>
+        <li>Première phase : le perdant doit prendre exactement un pion par tour, le plus proche dans la file, sans chaîne ni coup sans prise. S'il ne peut pas prendre, il perd le vela.</li>
+        <li>Pendant ce temps, le gagnant ne fait que déplacer ses pions sans capturer, en laissant si possible une prise au perdant.</li>
+        <li>Quand le gagnant n'a plus que 5 pions, la partie continue avec les règles normales.</li>
+        <li>Si le perdant gagne le vela, il est quitte (afa-bela). Sinon, il peut redemander un vela.</li>
+      </ul>
     </details>
   </aside>
 </main>
 
-<script src="engine.js?v=2"></script>
+<script src="engine.js?v=3"></script>
 <script src="ai.js?v=1"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

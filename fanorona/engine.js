@@ -67,7 +67,36 @@
 
   /* Coups légaux pour l'état courant.
      state = { board, turn, chain: null | { piece, visited: [indices], lastDir: [dc, dr] } } */
+  /* Vela, première phase : le perdant de la partie précédente doit prendre
+     exactement un pion par tour (le plus proche dans la file, sans chaîne ni paika) ;
+     le gagnant (vela.winner) ne fait que se déplacer, sans capturer, et doit si possible
+     laisser au perdant une prise au tour suivant. La phase dure jusqu'à ce que le gagnant
+     n'ait plus que 5 pions. */
+  function velaActive(state) { return !!(state.vela && state.vela.phase === 1); }
+
   function legalMoves(state) {
+    if (velaActive(state) && !state.chain) return velaMoves(state);
+    return normalMoves(state);
+  }
+
+  function velaMoves(state) {
+    var b = state.board, all = [], i;
+    for (i = 0; i < b.length; i++) if (b[i] === state.turn) all = all.concat(stepsFrom(b, i));
+    if (state.turn !== state.vela.winner) {
+      return all.filter(isCapture).map(function (m) {
+        return { from: m.from, to: m.to, dc: m.dc, dr: m.dr, approach: m.approach.slice(0, 1), withdrawal: m.withdrawal.slice(0, 1) };
+      });
+    }
+    var quiet = all.map(function (m) { return { from: m.from, to: m.to, dc: m.dc, dr: m.dr, approach: [], withdrawal: [] }; });
+    var giving = quiet.filter(function (m) {
+      var nb = b.slice(); nb[m.to] = nb[m.from]; nb[m.from] = '';
+      var t = { board: nb, turn: other(state.turn), chain: null, vela: state.vela };
+      return velaMoves(t).length > 0;
+    });
+    return giving.length ? giving : quiet;
+  }
+
+  function normalMoves(state) {
     var b = state.board, moves = [];
     if (state.chain) {
       var ch = state.chain;
@@ -92,7 +121,8 @@
       log: s.log.slice(), current: s.current ? s.current.slice() : null,
       winner: s.winner || null, label: s.label || '',
       curPath: s.curPath ? s.curPath.slice() : null, lastPath: s.lastPath ? s.lastPath.slice() : null,
-      ai: s.ai ? { color: s.ai.color, level: s.ai.level } : null
+      ai: s.ai ? { color: s.ai.color, level: s.ai.level } : null,
+      vela: s.vela ? { winner: s.vela.winner, phase: s.vela.phase } : null
     };
   }
 
@@ -117,6 +147,10 @@
     if (!s.curPath) s.curPath = [move.from];
     s.curPath.push(move.to);
 
+    if (cap.length && velaActive(s)) {
+      if (count(s.board, other(s.turn)) === 0) s.winner = s.turn;
+      return { state: endTurn(s), captured: cap };
+    }
     if (cap.length) {
       var visited = s.chain ? s.chain.visited.slice() : [move.from];
       visited.push(move.to);
@@ -136,6 +170,7 @@
     if (s.curPath) s.lastPath = s.curPath;
     s.curPath = null;
     s.chain = null;
+    if (s.vela && s.vela.phase === 1 && count(s.board, s.vela.winner) <= 5) s.vela.phase = 2;
     s.turn = other(s.turn);
     if (!s.winner) {
       if (count(s.board, s.turn) === 0) s.winner = other(s.turn);
@@ -145,7 +180,15 @@
   }
 
   function newState(board, turn, label) {
-    return { board: board, turn: turn || 'w', chain: null, log: [], current: null, winner: null, label: label || '', ai: null };
+    return { board: board, turn: turn || 'w', chain: null, log: [], current: null, winner: null, label: label || '', ai: null, vela: null };
+  }
+
+  /* Nouvelle partie de vela : winner = couleur du gagnant de la partie précédente.
+     Le perdant commence. */
+  function newVela(winner) {
+    var s = newState(initialBoard(), other(winner));
+    s.vela = { winner: winner, phase: 1 };
+    return s;
   }
 
   /* Applique un coup écrit, par ex. "g2-f2-g3-f3" ou "b2-b3r" (a = approche, r = retrait).
@@ -206,7 +249,7 @@
     COLS: COLS, ROWS: ROWS, idx: idx, col: col, row: row, strong: strong, name: name,
     parseSquare: parseSquare, initialBoard: initialBoard, boardFromLists: boardFromLists,
     legalMoves: legalMoves, play: play, endTurn: endTurn, newState: newState, cloneState: cloneState,
-    playNotation: playNotation, exportText: exportText, importText: importText, count: count, isCapture: isCapture
+    playNotation: playNotation, newVela: newVela, velaActive: velaActive, exportText: exportText, importText: importText, count: count, isCapture: isCapture
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Fanorona = api;

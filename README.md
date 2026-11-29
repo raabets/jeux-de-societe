@@ -23,3 +23,7 @@ Le moteur (`fanorona/engine.js`) est indépendant de l'interface et peut être t
 ## Publication
 
 Le site est publié avec GitHub Pages (branche `main`, dossier racine).
+
+## Licence
+
+MIT, voir le fichier `LICENSE`.

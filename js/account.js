@@ -18,7 +18,73 @@
   };
 
   function done() { ready = true; waiting.splice(0).forEach(function (f) { f(); }); notify(); }
-  function notify() { listeners.forEach(function (f) { try { f(user, pseudo); } catch (e) { } }); renderChip(); }
+  function notify() {
+    listeners.forEach(function (f) { try { f(user, pseudo); } catch (e) { } });
+    renderChip();
+    try { root.dispatchEvent(new CustomEvent('jeux-account', { detail: { user: user, pseudo: pseudo } })); } catch (e) { }
+    // À chaque connexion : envoyer les parties et le bilan de cet appareil vers le compte.
+    var uid = user ? user.id : null;
+    if (uid && uid !== lastUid) afterLogin();
+    lastUid = uid;
+  }
+  var lastUid = null;
+
+  var STATS_KEY = 'jeux-bilan-v1';
+  function readJSON(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function afterLogin() {
+    // 1) Parties commencées sur cet appareil (avant la connexion) : copiées si le compte n'a rien de plus récent.
+    listGames().then(function (rows) {
+      var cloud = {}; rows.forEach(function (r) { cloud[r.game] = new Date(r.updated_at).getTime(); });
+      Object.keys(GAMES).forEach(function (key) {
+        var data = readJSON(key), meta = readJSON(key + ':meta');
+        if (!data) return;
+        var at = meta && meta.at || 0;
+        if (!cloud[key] || at > cloud[key] + 2000) saveGame(key, data, meta && meta.summary).catch(function () { });
+      });
+    }).catch(function () { });
+    // 2) Bilan : on garde, pour chaque compteur, la plus grande valeur entre l'appareil et le compte.
+    client.from('player_stats').select('data').maybeSingle().then(function (r) {
+      var cloud = (r && r.data && r.data.data) || {}, local = readJSON(STATS_KEY) || {}, merged = {};
+      [cloud, local].forEach(function (src) {
+        Object.keys(src).forEach(function (g) {
+          merged[g] = merged[g] || {};
+          Object.keys(src[g] || {}).forEach(function (lvl) {
+            var a = merged[g][lvl] || { win: 0, loss: 0, draw: 0 }, b = src[g][lvl] || {};
+            merged[g][lvl] = { win: Math.max(a.win, b.win || 0), loss: Math.max(a.loss, b.loss || 0), draw: Math.max(a.draw, b.draw || 0) };
+          });
+        });
+      });
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(merged)); } catch (e) { }
+      syncStats();
+      try { root.dispatchEvent(new CustomEvent('jeux-stats')); } catch (e) { }
+    }, function () { });
+  }
+  function syncStats() {
+    if (!client || !user) return;
+    var data = readJSON(STATS_KEY) || {};
+    client.from('player_stats').upsert({ user_id: user.id, data: data, updated_at: new Date().toISOString() }, { onConflict: 'user_id' }).then(function () { }, function () { });
+  }
+  /* Effacer de cet appareil les parties et le bilan (appareil partagé). */
+  function clearDevice() {
+    try {
+      Object.keys(GAMES).forEach(function (k) { localStorage.removeItem(k); localStorage.removeItem(k + ':meta'); });
+      localStorage.removeItem(STATS_KEY);
+    } catch (e) { }
+  }
+  /* Partie du compte plus récente que celle de cet appareil ? (autre appareil) */
+  function cloudNewer(key) {
+    return new Promise(function (resolve) {
+      whenReady(function () {
+        if (!user || !GAMES[key]) return resolve(null);
+        var meta = readJSON(key + ':meta'), at = meta && meta.at || 0, hasLocal = !!readJSON(key);
+        loadGame(key).then(function (r) {
+          if (!r) return resolve(null);
+          var t = new Date(r.updated_at).getTime();
+          resolve((!hasLocal || t > at + 5000) ? r : null);
+        }, function () { resolve(null); });
+      });
+    });
+  }
 
   function start() {
     if (!configured) { done(); return; }
@@ -73,7 +139,7 @@
   function signIn(email, password) {
     return client.auth.signInWithPassword({ email: email, password: password }).then(function (r) { if (r.error) throw r.error; return r.data; });
   }
-  function signOut() { return client.auth.signOut(); }
+  function signOut(clear) { if (clear) clearDevice(); return client.auth.signOut(); }
   function resetPassword(email) {
     return client.auth.resetPasswordForEmail(email, { redirectTo: absUrl('compte.html') }).then(function (r) { if (r.error) throw r.error; });
   }
@@ -152,6 +218,6 @@
     user: function () { return user; }, pseudo: function () { return pseudo; },
     signUp: signUp, signIn: signIn, signOut: signOut, resetPassword: resetPassword, setPassword: setPassword, setPseudo: setPseudo,
     saveGame: saveGame, listGames: listGames, loadGame: loadGame, deleteGame: deleteGame,
-    sync: sync, forget: forget, error: err
+    sync: sync, forget: forget, error: err, syncStats: syncStats, cloudNewer: cloudNewer, clearDevice: clearDevice
   };
 })(this);

@@ -13,10 +13,14 @@
     var s = d[game][level] = d[game][level] || { win: 0, loss: 0, draw: 0 };
     s[result] = (s[result] || 0) + 1;
     write(d);
+    if (root.Account) Account.syncStats();
   }
 
+  var last = null;
+  root.addEventListener('jeux-stats', function () { if (last) render(last[0], last[1]); });
   function render(container, game) {
     if (!container) return;
+    last = [container, game];
     var d = read()[game] || {}, rows = '', any = false;
     LEVELS.forEach(function (l) {
       var s = d[l[0]] || { win: 0, loss: 0, draw: 0 };

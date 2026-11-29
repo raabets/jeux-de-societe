@@ -48,6 +48,21 @@
   /* Au chargement : si une partie en cours est enregistrée, proposer de la reprendre.
      opts = { key, inProgress: bool, onNew: function } */
   function offerResume(opts) {
+    if (root.Account) Account.cloudNewer(opts.key).then(function (r) {
+      if (!r) return;
+      var d = new Date(r.updated_at);
+      dialog('Partie plus récente dans ton compte',
+        'Ton compte contient une partie plus récente' + (r.summary ? ' (' + r.summary + ')' : '') + ', enregistrée ' + when(d.getTime()) + ', sans doute sur un autre appareil.', [
+          { label: 'Reprendre la partie du compte', primary: true, action: function () {
+            try {
+              localStorage.setItem(opts.key, JSON.stringify(r.data));
+              localStorage.setItem(metaKey(opts.key), JSON.stringify({ at: d.getTime(), summary: r.summary || '' }));
+            } catch (e) { }
+            location.reload();
+          } },
+          { label: 'Garder celle de cet appareil' }
+        ]);
+    });
     if (!opts.inProgress) return;
     var m = getMeta(opts.key);
     var text = 'Tu as une partie enregistrée' + (m && m.at ? ' ' + when(m.at) : '') + (m && m.summary ? ' : ' + m.summary : '') + '.';

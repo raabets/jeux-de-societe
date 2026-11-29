@@ -333,7 +333,7 @@
       if (s) s.value = p.type === 'human' ? 'ami' : p.level;
     });
     el('btnCancelSetup').hidden = !state;
-    el('xSetup').hidden = !state;
+    el('xSetup').hidden = false;
     el('setup').hidden = false;
   }
   function startMatch(ev) {
@@ -343,7 +343,7 @@
     var nh = 1 + types.filter(function (t) { return t === 'ami'; }).length;
     var players = [], aiN = 0, amiN = 1;
     for (var i = 0; i < n; i++) {
-      if (i === 0) players.push({ name: nh > 1 ? 'Joueur 1' : 'Toi', type: 'human' });
+      if (i === 0) players.push({ name: nh > 1 ? 'Joueur 1' : ((window.Account && Account.pseudo && Account.pseudo()) || 'Toi'), type: 'human' });
       else if (types[i] === 'ami') players.push({ name: 'Joueur ' + (i + 1), type: 'human' });
       else players.push({ name: 'IA ' + (i + 1) + ' (' + LEVEL_NAMES[types[i]] + ')', type: 'ai', level: types[i] });
     }
@@ -409,7 +409,7 @@
     el('xResult').addEventListener('click', function () { resultClosed = true; render(); });
     el('btnShowResult').addEventListener('click', function () { resultClosed = false; render(); });
     el('xReplay').addEventListener('click', closeReplay);
-    el('xSetup').addEventListener('click', function () { if (state) el('setup').hidden = true; });
+    el('xSetup').addEventListener('click', function () { if (state) el('setup').hidden = true; else location.href = '../index.html'; });
     if (window.ResizeObserver) new ResizeObserver(function () { if (state) drawLine(); }).observe(el('line'));
     el('btnReview').addEventListener('click', function () { openReplay(replay, 'result'); });
     el('btnReplayPrev').addEventListener('click', function () { openReplay(lastReplay, null); });
@@ -436,6 +436,13 @@
     el('handSize').addEventListener('change', renderSeats);
     el('setupForm').addEventListener('submit', startMatch);
     if (window.Bilan) Bilan.render(el('stats'), 'domino');
+    // Connecté : ton pseudo remplace « Toi ».
+    function usePseudo() {
+      var ps = window.Account && Account.pseudo && Account.pseudo();
+      if (ps && state && state.players[0] && state.players[0].name === 'Toi') { state.players[0].name = ps; save(); }
+      if (state) render();
+    }
+    window.addEventListener('jeux-account', usePseudo);
     render();
     function inProgress() { return !!state && (state.matchWinner === null || state.matchWinner === undefined) && (state.round > 1 || state.line.length > 0 || state.log.length > 1); }
     if (window.Session) {

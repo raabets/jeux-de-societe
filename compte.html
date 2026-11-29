@@ -6,7 +6,7 @@
 <title>Mon compte | Jeux de société</title>
 <meta name="description" content="Crée un compte ou connecte-toi pour retrouver tes parties enregistrées sur tous tes appareils.">
 <script src="js/theme.js?v=2"></script>
-<link rel="stylesheet" href="css/style.css?v=14">
+<link rel="stylesheet" href="css/style.css?v=15">
 </head>
 <body>
 <header class="top">
@@ -72,6 +72,14 @@
         <div><h2 id="hello">Bonjour</h2><p id="profEmail" class="muted"></p></div>
         <button type="button" id="btnLogout" class="btn quit">Se déconnecter</button>
       </div>
+      <div id="logoutBox" class="logout-box" hidden>
+        <p>Cet appareil est-il partagé ? Tu peux effacer tes parties et ton bilan de cet appareil : ils restent dans ton compte.</p>
+        <div class="row">
+          <button type="button" id="btnLogoutKeep" class="btn">Se déconnecter</button>
+          <button type="button" id="btnLogoutClear" class="btn danger">Se déconnecter et effacer cet appareil</button>
+          <button type="button" id="btnLogoutCancel" class="linkbtn">Annuler</button>
+        </div>
+      </div>
       <form id="pseudoForm" class="row">
         <input type="text" name="pseudo" minlength="2" maxlength="24" aria-label="Pseudo" required>
         <button type="submit" class="btn">Changer de pseudo</button>
@@ -88,9 +96,9 @@
 </main>
 <footer>Tsilavo Rakotondramanga</footer>
 
-<script src="js/avatar.js?v=1"></script>
+<script src="js/avatar.js?v=2"></script>
 <script src="js/config.js?v=2"></script>
-<script src="js/account.js?v=1"></script>
-<script src="js/compte.js?v=1"></script>
+<script src="js/account.js?v=2"></script>
+<script src="js/compte.js?v=2"></script>
 </body>
 </html>

@@ -41,7 +41,7 @@
   function duel(ai) {
     var L = { facile: 'IA facile', intermediaire: 'IA intermédiaire', avance: 'IA avancée' };
     if (!ai) return [{ name: 'Joueur 1', kind: 'human', color: 'w' }, { name: 'Joueur 2', kind: 'human', color: 'b' }];
-    var me = { name: 'Toi', kind: 'human', color: ai.color === 'w' ? 'b' : 'w' };
+    var me = { name: (root.Account && Account.pseudo && Account.pseudo()) || 'Toi', kind: 'human', color: ai.color === 'w' ? 'b' : 'w' };
     var bot = { name: L[ai.level] || 'IA', kind: 'ai', level: ai.level, color: ai.color };
     return me.color === 'w' ? [me, bot] : [bot, me];
   }

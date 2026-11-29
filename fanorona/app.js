@@ -46,6 +46,7 @@
       var raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
         var d = JSON.parse(raw); history = d.history || [];
+        if (d.state && /Claude/.test(d.state.label || '')) d.state.label = '';
         return d.state;
       }
     } catch (e) { }
@@ -379,7 +380,7 @@
     var w = F.count(state.board, 'w'), b = F.count(state.board, 'b');
     el('scoreW').textContent = w; el('scoreB').textContent = b;
     el('label').textContent = state.ai
-      ? 'Toi (' + (state.ai.color === 'b' ? 'Blancs' : 'Noirs') + ") contre l'IA " + LEVEL_NAMES[state.ai.level]
+      ? ((window.Account && Account.pseudo && Account.pseudo()) || 'Toi') + ' (' + (state.ai.color === 'b' ? 'Blancs' : 'Noirs') + ") contre l'IA " + LEVEL_NAMES[state.ai.level]
       : (state.label || 'Deux joueurs');
     if (state.vela) el('label').textContent += ' · vela';
     el('opponent').value = state.ai ? state.ai.level : '';
@@ -537,6 +538,7 @@
     window.addEventListener('hashchange', function () { var s = readHash(); if (s) resetTo(s, 'Position chargée depuis le lien.'); });
     if (location.hash) history_clearHash();
     if (window.Bilan) Bilan.render(el('stats'), GAME_ID);
+    window.addEventListener('jeux-account', function () { if (state) render(); });
     render();
     function inProgress() { return !!state && !over() && (state.log.length > 0 || !!state.current); }
     function startNew() { (state.ai ? el('btnNewAI') : el('btnNew')).click(); }

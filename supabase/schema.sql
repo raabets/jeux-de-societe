@@ -65,3 +65,21 @@ create policy "supprimer ses parties" on public.saved_games
 grant usage on schema public to anon, authenticated;
 grant select, update on public.profiles to authenticated;
 grant select, insert, update, delete on public.saved_games to authenticated;
+
+-- Bilan contre l'IA, suivi d'un appareil à l'autre (un objet JSON par compte).
+create table if not exists public.player_stats (
+  user_id uuid primary key default auth.uid() references auth.users on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.player_stats enable row level security;
+drop policy if exists "voir son bilan" on public.player_stats;
+create policy "voir son bilan" on public.player_stats
+  for select to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists "créer son bilan" on public.player_stats;
+create policy "créer son bilan" on public.player_stats
+  for insert to authenticated with check ((select auth.uid()) = user_id);
+drop policy if exists "modifier son bilan" on public.player_stats;
+create policy "modifier son bilan" on public.player_stats
+  for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+grant select, insert, update on public.player_stats to authenticated;

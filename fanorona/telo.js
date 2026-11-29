@@ -191,7 +191,7 @@
     else status = (state.turn === 'w' ? 'Blancs' : 'Noirs') + (placing(state) ? ' : pose un pion (' + (3 - state.placed[state.turn]) + ' restant' + (3 - state.placed[state.turn] > 1 ? 's' : '') + ').' : ' : déplace un pion d’un point.');
     el('status').textContent = status;
     el('turnDot').className = 'dot ' + (state.turn === 'w' ? 'white' : 'black');
-    el('label').textContent = state.ai ? 'Toi (' + (state.ai.color === 'b' ? 'Blancs' : 'Noirs') + ") contre l'IA " + LEVEL_NAMES[state.ai.level] : 'Deux joueurs';
+    el('label').textContent = state.ai ? ((window.Account && Account.pseudo && Account.pseudo()) || 'Toi') + ' (' + (state.ai.color === 'b' ? 'Blancs' : 'Noirs') + ") contre l'IA " + LEVEL_NAMES[state.ai.level] : 'Deux joueurs';
     el('opponent').value = state.ai ? state.ai.level : '';
     el('aiColor').value = state.ai ? state.ai.color : 'b';
     el('aiColor').disabled = !state.ai;
@@ -340,6 +340,7 @@
     });
     el('btnNew').addEventListener('click', function () { reset(null, 'Nouvelle partie à deux joueurs.'); });
     if (root.Bilan) Bilan.render(el('stats'), 'fanorona-telo');
+    root.addEventListener('jeux-account', function () { if (state) render(); });
     render();
     function inProgress() { return !!state && !state.winner && !state.draw && state.log.length > 0; }
     if (root.Session) {

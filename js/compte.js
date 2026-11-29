@@ -106,7 +106,10 @@
       if (v.length < 2) return;
       Account.setPseudo(v).then(function () { msg('profMsg', 'Pseudo enregistré.', true); render(); }, function (er) { msg('profMsg', Account.error(er)); });
     });
-    el('btnLogout').addEventListener('click', function () { Account.signOut().then(render); });
+    el('btnLogout').addEventListener('click', function () { el('logoutBox').hidden = false; });
+    el('btnLogoutCancel').addEventListener('click', function () { el('logoutBox').hidden = true; });
+    el('btnLogoutKeep').addEventListener('click', function () { el('logoutBox').hidden = true; Account.signOut(false).then(render); });
+    el('btnLogoutClear').addEventListener('click', function () { el('logoutBox').hidden = true; Account.signOut(true).then(render); });
 
     window.addEventListener('jeux-password-recovery', function () { recovering = true; render(); });
     Account.onChange(function () { render(); });

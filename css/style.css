@@ -358,3 +358,6 @@ body.replaying .board-wrap > .actions, body.replaying #choice { display: none; }
 .saved-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--border); padding: 12px 0; }
 .saved-row p { margin: 2px 0 0; }
 .saved-row .row { margin-top: 0; }
+.logout-box { border: 1px solid var(--border); background: var(--bg); border-radius: 12px; padding: 12px 14px; margin: 4px 0 12px; font-size: .92rem; }
+.logout-box p { margin: 0 0 8px; color: var(--muted); }
+.logout-box .row { margin-top: 0; align-items: center; }

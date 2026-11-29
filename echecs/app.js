@@ -97,7 +97,7 @@
     el('status').textContent = status;
     el('turnDot').className = 'dot ' + (game.turn() === 'w' ? 'white' : 'black');
 
-    el('label').textContent = ai ? 'Toi (' + (ai.color === 'b' ? 'Blancs' : 'Noirs') + ") contre l'IA " + LEVEL_NAMES[ai.level] : 'Deux joueurs';
+    el('label').textContent = ai ? ((window.Account && Account.pseudo && Account.pseudo()) || 'Toi') + ' (' + (ai.color === 'b' ? 'Blancs' : 'Noirs') + ") contre l'IA " + LEVEL_NAMES[ai.level] : 'Deux joueurs';
     el('opponent').value = ai ? ai.level : '';
     el('aiColor').value = ai ? ai.color : 'b';
     el('aiColor').disabled = !ai;
@@ -354,6 +354,7 @@
     el('opponent').addEventListener('change', setOpponent);
     el('aiColor').addEventListener('change', setOpponent);
     if (window.Bilan) Bilan.render(el('stats'), 'echecs');
+    window.addEventListener('jeux-account', function () { render(); });
     render();
     function inProgress() { return !game.game_over() && game.history().length > 0; }
     if (window.Session) {

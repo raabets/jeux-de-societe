@@ -29,7 +29,11 @@
     if (fromHash) return fromHash;
     try {
       var raw = localStorage.getItem(SAVE_KEY);
-      if (raw) { var d = JSON.parse(raw); history = d.history || []; return d.state; }
+      if (raw) {
+        var d = JSON.parse(raw); history = d.history || [];
+        if (d.state && /Claude/.test(d.state.label || '')) d.state.label = '';
+        return d.state;
+      }
     } catch (e) { }
     return freshGame();
   }
@@ -369,7 +373,13 @@
     el('btnUndo').addEventListener('click', undo);
     el('btnNew').addEventListener('click', function () {
       aiToken++; aiBusy = false;
-      resetTo(freshGame(state.ai || null), 'Nouvelle partie. Annuler ramène la partie précédente.');
+      resetTo(freshGame(null), 'Nouvelle partie à deux joueurs. Annuler ramène la partie précédente.');
+    });
+    el('btnNewAI').addEventListener('click', function () {
+      aiToken++; aiBusy = false;
+      var lvl = el('opponent').value || 'intermediaire', color = el('aiColor').value || 'b';
+      resetTo(freshGame({ color: color, level: lvl }),
+        "Nouvelle partie contre l'IA " + LEVEL_NAMES[lvl] + '. Tu joues les ' + (color === 'b' ? 'Blancs' : 'Noirs') + '.');
     });
     function setOpponent() {
       var lvl = el('opponent').value;

@@ -35,8 +35,10 @@
       bar.appendChild(btn);
     });
     document.body.appendChild(box);
-    var first = bar.querySelector('.primary') || bar.querySelector('button');
-    if (first) first.focus();
+    // Le focus va sur la fenêtre, pas sur un bouton : une touche Entrée encore
+    // en cours (coup saisi au clavier) ne doit pas déclencher un choix.
+    var card = box.querySelector('.overlay-card');
+    card.setAttribute('tabindex', '-1'); card.focus();
     return box;
   }
 
@@ -67,5 +69,17 @@
     });
   }
 
-  root.Session = { stamp: stamp, discard: discard, offerResume: offerResume, bindQuit: bindQuit };
+  /* Fin de partie : choix communs à tous les jeux.
+     opts = { key, home, title, text, save, onNew, onReplay, extra: [{ label, action }] } */
+  function endDialog(opts) {
+    var buttons = [{ label: opts.newLabel || 'Nouvelle partie', primary: true, action: opts.onNew }];
+    (opts.extra || []).forEach(function (b) { buttons.push(b); });
+    if (opts.onReplay) buttons.push({ label: 'Revoir la partie', action: opts.onReplay });
+    buttons.push({ label: 'Enregistrer et quitter', action: function () { if (opts.save) opts.save(); location.href = opts.home; } });
+    buttons.push({ label: 'Quitter sans enregistrer', danger: true, action: function () { discard(opts.key); location.href = opts.home; } });
+    buttons.push({ label: 'Fermer' });
+    return dialog(opts.title, opts.text || '', buttons);
+  }
+
+  root.Session = { stamp: stamp, discard: discard, offerResume: offerResume, bindQuit: bindQuit, endDialog: endDialog, dialog: dialog };
 })(this);

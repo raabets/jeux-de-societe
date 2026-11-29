@@ -7,14 +7,14 @@
   var FILES = 'abcdefgh';
 
   var game = new Chess(), ai = { color: 'b', level: 'intermediaire' }, flipped = false;
-  var selected = null, drag = null, promoPending = null, aiBusy = false, aiToken = 0, recorded = false, hint = null, hintTimer;
+  var selected = null, drag = null, promoPending = null, aiBusy = false, aiToken = 0, recorded = false, hint = null, hintTimer, endShown = false, replay = null;
   var el = function (id) { return document.getElementById(id); };
 
   function save() {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         moves: game.history({ verbose: true }).map(function (m) { return { from: m.from, to: m.to, promotion: m.promotion }; }),
-        ai: ai, flipped: flipped, recorded: recorded
+        ai: ai, flipped: flipped, recorded: recorded, endShown: endShown
       }));
     } catch (e) { }
     if (window.Session) Session.stamp(SAVE_KEY, (ai ? "contre l'IA " + LEVEL_NAMES[ai.level] : 'à deux') + ', ' + Math.ceil(game.history().length / 2) + ' coups joués');
@@ -24,7 +24,7 @@
       var d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
       if (!d) return;
       ai = d.ai === undefined ? ai : d.ai;
-      flipped = !!d.flipped; recorded = !!d.recorded;
+      flipped = !!d.flipped; recorded = !!d.recorded; endShown = !!d.endShown;
       (d.moves || []).forEach(function (m) { game.move(m); });
     } catch (e) { game = new Chess(); }
   }
@@ -49,14 +49,15 @@
   }
 
   function render() {
-    if (window.Avatar) Avatar.strip(el('players'), Avatar.duel(ai), game.turn());
+    var G = replay ? replay.game : game;
+    if (window.Avatar) Avatar.strip(el('players'), Avatar.duel(ai), G.turn());
     var board = el('cboard');
     board.innerHTML = '';
-    var hist = game.history({ verbose: true }), last = hist[hist.length - 1];
+    var hist = game.history({ verbose: true }), last = replay ? replay.last : hist[hist.length - 1];
     var targets = {};
-    if (selected) game.moves({ square: selected, verbose: true }).forEach(function (m) { targets[m.to] = m.captured ? 'cap' : 'move'; });
+    if (selected && !replay) game.moves({ square: selected, verbose: true }).forEach(function (m) { targets[m.to] = m.captured ? 'cap' : 'move'; });
     var checkSq = null;
-    if (game.in_check()) squares().forEach(function (s) { var p = game.get(s); if (p && p.type === 'k' && p.color === game.turn()) checkSq = s; });
+    if (G.in_check()) squares().forEach(function (s) { var p = G.get(s); if (p && p.type === 'k' && p.color === G.turn()) checkSq = s; });
 
     squares().forEach(function (sq, k) {
       var d = document.createElement('div');
@@ -68,7 +69,7 @@
       if (targets[sq]) d.className += ' tgt ' + targets[sq];
       if (hint && (sq === hint.from || sq === hint.to)) d.className += ' hint';
       d.dataset.sq = sq;
-      var p = game.get(sq);
+      var p = G.get(sq);
       if (p) {
         var s = document.createElement('span');
         s.className = 'pc ' + (p.color === 'w' ? 'pw' : 'pb');
@@ -92,6 +93,7 @@
     else if (game.in_draw()) status = 'Nulle (règle des 50 coups).';
     else if (aiTurn()) status = "L'IA réfléchit…";
     else status = 'Aux ' + turnName + ' de jouer' + (game.in_check() ? ' : échec !' : '.');
+    if (replay) status = 'Relecture : aux ' + (G.turn() === 'w' ? 'Blancs' : 'Noirs') + ' de jouer' + (G.in_check() ? ', échec' : '') + '.';
     el('status').textContent = status;
     el('turnDot').className = 'dot ' + (game.turn() === 'w' ? 'white' : 'black');
 
@@ -101,6 +103,7 @@
     el('aiColor').disabled = !ai;
     el('btnUndo').disabled = hist.length === 0;
     el('btnHint').disabled = game.game_over() || aiTurn();
+    el('btnReview').hidden = !game.history().length;
     el('promo').hidden = !promoPending;
 
     // Coups joués, par paire
@@ -115,7 +118,7 @@
 
     // Pièces prises
     var start = { p: 8, n: 2, b: 2, r: 2, q: 1 }, have = { w: {}, b: {} }, mat = { w: 0, b: 0 }, V = { p: 1, n: 3, b: 3, r: 5, q: 9 };
-    squares().forEach(function (s) { var p = game.get(s); if (p) { have[p.color][p.type] = (have[p.color][p.type] || 0) + 1; if (V[p.type]) mat[p.color] += V[p.type]; } });
+    squares().forEach(function (s) { var p = G.get(s); if (p) { have[p.color][p.type] = (have[p.color][p.type] || 0) + 1; if (V[p.type]) mat[p.color] += V[p.type]; } });
     function takenBy(color) { // pièces adverses prises par color
       var opp = color === 'w' ? 'b' : 'w', out = '';
       ['q', 'r', 'b', 'n', 'p'].forEach(function (t) { for (var k = (have[opp][t] || 0); k < start[t]; k++) out += GLYPH[t] + '︎'; });
@@ -141,7 +144,37 @@
     selected = null; promoPending = null;
     after();
   }
-  function after() { hint = null; recordIfOver(); save(); render(); maybeAI(); }
+  function after() { hint = null; if (!game.game_over()) endShown = false; recordIfOver(); save(); render(); checkEnd(); maybeAI(); }
+
+  /* ---------- Fin de partie et relecture ---------- */
+  function resultText() {
+    if (game.in_checkmate()) {
+      var winner = game.turn() === 'w' ? 'b' : 'w';
+      return 'Échec et mat. ' + (ai ? (winner === ai.color ? "L'IA gagne." : 'Bravo, tu as gagné !') : 'Les ' + (winner === 'w' ? 'Blancs' : 'Noirs') + ' gagnent.');
+    }
+    if (game.in_stalemate()) return 'Pat : partie nulle.';
+    if (game.in_threefold_repetition()) return 'Nulle par triple répétition.';
+    if (game.insufficient_material()) return 'Nulle : matériel insuffisant.';
+    return 'Partie nulle (règle des 50 coups).';
+  }
+  function checkEnd() {
+    if (!game.game_over() || endShown || replay || !window.Session) return;
+    endShown = true; save();
+    Session.endDialog({ key: SAVE_KEY, home: '../index.html', title: 'Partie terminée', text: resultText(), save: save,
+      onNew: function () { el(ai ? 'btnNewAI' : 'btnNew').click(); }, onReplay: openReplay });
+  }
+  function openReplay() {
+    if (!window.Replay) return;
+    var g = new Chess(), list = [{ fen: g.fen(), last: null, san: '' }];
+    game.history({ verbose: true }).forEach(function (m) { g.move(m); list.push({ fen: g.fen(), last: m, san: toFrench(m.san) }); });
+    selected = null; hint = null;
+    Replay.open({
+      anchor: el('takenBottom'), count: list.length, start: 0,
+      label: function (k) { return k === 0 ? 'position de départ' : Math.ceil(k / 2) + (k % 2 ? '. ' : '… ') + list[k].san; },
+      show: function (k) { replay = { game: new Chess(list[k].fen), last: list[k].last }; render(); },
+      close: function () { replay = null; render(); }
+    });
+  }
 
   /* Bilan contre l'IA : une fois par partie terminée. */
   function recordIfOver() {
@@ -187,7 +220,7 @@
       aiBusy = false;
       if (token !== aiToken || !mv) { render(); return; }
       game.move(mv);
-      hint = null; recordIfOver(); save(); render(); maybeAI();
+      hint = null; recordIfOver(); save(); render(); checkEnd(); maybeAI();
     }, 300);
   }
 
@@ -198,6 +231,7 @@
     return t ? t.dataset.sq : null;
   }
   function onDown(e) {
+    if (replay) return;
     if (e.button !== undefined && e.button !== 0) return;
     var sq = sqAt(e.clientX, e.clientY);
     if (!sq || promoPending) return;
@@ -246,6 +280,7 @@
 
   /* ---------- Saisie au clavier ---------- */
   function playTyped() {
+    if (replay) return;
     if (aiTurn()) { flash("C'est au tour de l'IA."); return; }
     var txt = el('moveInput').value.trim();
     if (!txt) return;
@@ -291,7 +326,7 @@
     });
     function newGame(withAI) {
       aiToken++; aiBusy = false; promoPending = null; selected = null;
-      game = new Chess(); recorded = false;
+      game = new Chess(); recorded = false; endShown = false;
       ai = withAI ? { color: el('aiColor').value || 'b', level: el('opponent').value || 'intermediaire' } : null;
       flipped = !!(ai && ai.color === 'w');
       flash(ai ? "Nouvelle partie contre l'IA " + LEVEL_NAMES[ai.level] + '.' : 'Nouvelle partie à deux joueurs.');
@@ -301,6 +336,7 @@
     el('btnNew').addEventListener('click', function () { newGame(false); });
     el('btnFlip').addEventListener('click', function () { flipped = !flipped; save(); render(); });
     el('btnHint').addEventListener('click', showHint);
+    el('btnReview').addEventListener('click', openReplay);
     el('btnPgn').addEventListener('click', function () {
       if (!game.history().length) { flash('Aucun coup joué pour l\u2019instant.'); return; }
       var d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };

@@ -277,3 +277,12 @@ table.stats tr.now td { color: var(--accent); font-weight: 650; }
 .rp-line { min-height: 70px; background: var(--wood); border: 1px solid var(--border); border-radius: 12px; }
 .res-row.now { border-color: var(--accent); }
 .replay input[type=range] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
+.replay-bar { margin-top: 12px; border: 1px solid var(--accent); border-radius: 14px; padding: 12px 14px; background: var(--soft); }
+.rb-head { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; font-size: .92rem; }
+.rb-text { color: var(--muted); }
+.replay-bar input[type=range] { width: 100%; accent-color: var(--accent); margin: 8px 0 0; }
+.replay-bar .actions { margin-top: 8px; }
+body.replaying .board-wrap > .actions, body.replaying #choice { display: none; }
+.session .actions { flex-direction: column; align-items: stretch; }
+.session .actions .btn { text-align: center; }
+.overlay-card:focus { outline: none; }

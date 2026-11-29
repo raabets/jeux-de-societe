@@ -126,6 +126,7 @@
       winner: s.winner || null, label: s.label || '',
       curPath: s.curPath ? s.curPath.slice() : null, lastPath: s.lastPath ? s.lastPath.slice() : null,
       ai: s.ai ? { color: s.ai.color, level: s.ai.level } : null,
+      gameId: s.gameId,
       vela: s.vela ? { winner: s.vela.winner, phase: s.vela.phase } : null
     };
   }

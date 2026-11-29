@@ -35,7 +35,7 @@
     return {
       board: s.board.slice(), turn: s.turn, placed: { w: s.placed.w, b: s.placed.b }, winner: s.winner, draw: s.draw,
       log: s.log.slice(), last: s.last ? { from: s.last.from, to: s.last.to } : null, seen: seen,
-      ai: s.ai ? { color: s.ai.color, level: s.ai.level } : null
+      ai: s.ai ? { color: s.ai.color, level: s.ai.level } : null, gameId: s.gameId
     };
   }
   function placing(s) { return s.placed[s.turn] < 3; }
@@ -127,7 +127,7 @@
   /* ---------- Interface ---------- */
   var SAVE_KEY = 'fanorona-telo-v1', M = 70, S = 110, NS = 'http://www.w3.org/2000/svg';
   var LEVEL_NAMES = { facile: 'facile', intermediaire: 'intermédiaire', avance: 'avancée' };
-  var state, history = [], selected = -1, drag = null, aiBusy = false, aiToken = 0, hint = null, hintTimer;
+  var state, history = [], selected = -1, drag = null, aiBusy = false, aiToken = 0, hint = null, hintTimer, replayView = null;
   var el = function (id) { return document.getElementById(id); };
   function X(i) { return M + col(i) * S; }
   function Y(i) { return M + (N - 1 - row(i)) * S; }
@@ -137,7 +137,7 @@
   }
   function load() {
     try { var raw = localStorage.getItem(SAVE_KEY); if (raw) { var d = JSON.parse(raw); history = d.history || []; return d.state; } } catch (e) { }
-    var s = newState(); s.ai = { color: 'b', level: 'intermediaire' }; return s;
+    var s = newState(); s.ai = { color: 'b', level: 'intermediaire' }; s.gameId = Date.now(); return s;
   }
   function aiTurn() { return !!(state.ai && state.turn === state.ai.color && !state.winner && !state.draw); }
   function svgEl(tag, a, p) { var n = document.createElementNS(NS, tag); for (var k in a) n.setAttribute(k, a[k]); if (p) p.appendChild(n); return n; }
@@ -145,6 +145,7 @@
   function flash(msg) { var f = el('flash'); f.textContent = msg; f.hidden = false; clearTimeout(flashTimer); flashTimer = setTimeout(function () { f.hidden = true; }, 3500); }
 
   function draw() {
+    var V = replayView || state;
     var svg = el('board'); svg.innerHTML = '';
     var W = M * 2 + (N - 1) * S;
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + W);
@@ -154,20 +155,20 @@
     var lab = svgEl('g', { class: 'labels' }, svg);
     for (var c = 0; c < N; c++) svgEl('text', { x: M + c * S, y: W - 14, 'text-anchor': 'middle' }, lab).textContent = LETTERS[c];
     for (var r = 0; r < N; r++) svgEl('text', { x: 28, y: M + (N - 1 - r) * S + 5, 'text-anchor': 'middle' }, lab).textContent = r + 1;
-    if (state.last) {
-      var pts = state.last.from >= 0 ? [state.last.from, state.last.to] : [state.last.to];
+    if (V.last) {
+      var pts = V.last.from >= 0 ? [V.last.from, V.last.to] : [V.last.to];
       if (pts.length > 1) svgEl('polyline', { points: pts.map(function (p) { return X(p) + ',' + Y(p); }).join(' '), class: 'path last' }, svg);
     }
     var win = null;
-    if (state.winner) LINES.forEach(function (l) { if (l.every(function (q) { return state.board[q] === state.winner; })) win = l; });
+    if (V.winner) LINES.forEach(function (l) { if (l.every(function (q) { return V.board[q] === V.winner; })) win = l; });
     if (win) svgEl('line', { x1: X(win[0]), y1: Y(win[0]), x2: X(win[2]), y2: Y(win[2]), class: 'winline' }, svg);
-    if (hint) {
+    if (hint && !replayView) {
       if (hint.from >= 0) svgEl('polyline', { points: X(hint.from) + ',' + Y(hint.from) + ' ' + X(hint.to) + ',' + Y(hint.to), class: 'path preview' }, svg);
       svgEl('circle', { cx: X(hint.to), cy: Y(hint.to), r: 36, class: 'hintring' }, svg);
     }
-    var legal = aiTurn() ? [] : moves(state), movable = {};
+    var legal = (aiTurn() || replayView) ? [] : moves(state), movable = {};
     legal.forEach(function (m) { if (m.from >= 0) movable[m.from] = true; });
-    state.board.forEach(function (p, i) {
+    V.board.forEach(function (p, i) {
       if (!p) return;
       var cls = 'piece big ' + (p === 'w' ? 'white' : 'black') + (movable[i] ? ' movable' : '') + (i === selected ? ' selected' : '');
       var n = svgEl('circle', { cx: X(i), cy: Y(i), r: 28, class: cls, 'data-i': i }, svg);
@@ -181,9 +182,10 @@
 
   function render() {
     draw();
-    if (root.Avatar) Avatar.strip(el('players'), Avatar.duel(state.ai), state.turn);
+    if (root.Avatar) Avatar.strip(el('players'), Avatar.duel(state.ai), (replayView || state).turn);
     var status;
-    if (state.winner) status = state.ai ? (state.winner === state.ai.color ? "L'IA a aligné ses trois pions." : 'Bravo, tes trois pions sont alignés !') : (state.winner === 'w' ? 'Les Blancs' : 'Les Noirs') + ' ont gagné.';
+    if (replayView) status = 'Relecture de la partie.';
+    else if (state.winner) status = state.ai ? (state.winner === state.ai.color ? "L'IA a aligné ses trois pions." : 'Bravo, tes trois pions sont alignés !') : (state.winner === 'w' ? 'Les Blancs' : 'Les Noirs') + ' ont gagné.';
     else if (state.draw) status = 'Partie nulle : la même position est revenue trois fois.';
     else if (aiTurn()) status = "L'IA réfléchit…";
     else status = (state.turn === 'w' ? 'Blancs' : 'Noirs') + (placing(state) ? ' : pose un pion (' + (3 - state.placed[state.turn]) + ' restant' + (3 - state.placed[state.turn] > 1 ? 's' : '') + ').' : ' : déplace un pion d’un point.');
@@ -195,6 +197,7 @@
     el('aiColor').disabled = !state.ai;
     el('btnUndo').disabled = !history.length;
     el('btnHint').disabled = !!(state.winner || state.draw || aiTurn());
+    el('btnReview').hidden = !state.log.length;
     var log = el('log'); log.innerHTML = '';
     state.log.forEach(function (it) {
       var li = document.createElement('li');
@@ -204,7 +207,25 @@
     log.scrollTop = log.scrollHeight;
   }
 
-  function after() { recordIfOver(); save(); render(); maybeAI(); }
+  function after() { recordIfOver(); save(); render(); checkEnd(); maybeAI(); }
+  function checkEnd() {
+    if (!(state.winner || state.draw) || state.endShown || replayView || !root.Session) return;
+    state.endShown = true; save();
+    var txt = state.draw ? 'Partie nulle : la même position est revenue trois fois.' :
+      state.ai ? (state.winner === state.ai.color ? "L'IA a aligné ses trois pions." : 'Bravo, tes trois pions sont alignés !') : (state.winner === 'w' ? 'Les Blancs' : 'Les Noirs') + ' ont gagné.';
+    Session.endDialog({ key: SAVE_KEY, home: 'index.html', title: 'Partie terminée', text: txt, save: save,
+      onNew: function () { (state.ai ? el('btnNewAI') : el('btnNew')).click(); }, onReplay: openReplay });
+  }
+  function openReplay() {
+    if (!root.Replay) return;
+    var list = history.filter(function (h) { return h && h.gameId === state.gameId; }).concat([state]);
+    Replay.open({
+      anchor: el('board'), count: list.length, start: 0,
+      label: function (k) { var L = list[k].log; return k === 0 || !L.length ? 'plateau vide' : (L[L.length - 1].player === 'w' ? 'Blancs ' : 'Noirs ') + L[L.length - 1].text; },
+      show: function (k) { replayView = list[k]; selected = -1; hint = null; render(); },
+      close: function () { replayView = null; render(); }
+    });
+  }
   function recordIfOver() {
     if (!state.ai || !(state.winner || state.draw) || state.recorded || !root.Bilan) return;
     Bilan.record('fanorona-telo', state.ai.level, state.draw ? 'draw' : (state.winner === state.ai.color ? 'loss' : 'win'));
@@ -235,7 +256,7 @@
       if (!m) { render(); return; }
       history.push(clone(state));
       var ai = state.ai; state = apply(state, m); state.ai = ai;
-      recordIfOver(); save(); render(); maybeAI();
+      recordIfOver(); save(); render(); checkEnd(); maybeAI();
     }, 450);
   }
 
@@ -246,6 +267,7 @@
     var i = r * N + c; return Math.hypot(p.x - X(i), p.y - Y(i)) <= S * 0.4 ? i : -1;
   }
   function startDrag(e, i) {
+    if (replayView) return;
     if (aiTurn()) { flash("C'est au tour de l'IA."); return; }
     if (state.winner || state.draw || state.board[i] !== state.turn) return;
     if (placing(state)) { flash('Pose d’abord tes trois pions.'); return; }
@@ -273,6 +295,7 @@
   }
 
   function playTyped() {
+    if (replayView) return;
     if (aiTurn()) { flash("C'est au tour de l'IA."); return; }
     var r = playNotation(state, el('moveInput').value);
     if (!r.ok) { flash(r.error); return; }
@@ -289,7 +312,7 @@
   function reset(ai, msg) {
     aiToken++; aiBusy = false;
     history.push(clone(state));
-    state = newState(); state.ai = ai; selected = -1;
+    state = newState(); state.ai = ai; state.gameId = Date.now(); selected = -1;
     flash(msg); after();
   }
 
@@ -300,6 +323,7 @@
     el('board').addEventListener('pointercancel', function () { if (drag) { drag = null; render(); } });
     el('btnPlay').addEventListener('click', playTyped);
     el('btnHint').addEventListener('click', showHint);
+    el('btnReview').addEventListener('click', openReplay);
     el('moveInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') playTyped(); });
     el('opponent').addEventListener('change', setOpponent);
     el('aiColor').addEventListener('change', setOpponent);

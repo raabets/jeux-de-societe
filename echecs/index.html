@@ -7,7 +7,7 @@
 <title>Échecs | Jeux de société</title>
 <meta name="description" content="Jouer aux échecs dans le navigateur, contre une IA à trois niveaux ou à deux.">
 <script src="../js/theme.js?v=1"></script>
-<link rel="stylesheet" href="../css/style.css?v=9">
+<link rel="stylesheet" href="../css/style.css?v=10">
 </head>
 <body>
 <header class="top">
@@ -36,6 +36,7 @@
     <div class="actions">
       <button id="btnUndo" class="btn">Annuler</button>
       <button id="btnHint" class="btn">Indice</button>
+      <button id="btnReview" class="btn" hidden>Revoir la partie</button>
       <button id="btnNewAI" class="btn primary">Nouvelle partie contre l'IA</button>
       <button id="btnNew" class="btn">Nouvelle partie à deux</button>
       <button id="btnFlip" class="btn">Retourner l'échiquier</button>
@@ -100,9 +101,10 @@
 
 <script src="../js/stats.js?v=1"></script>
 <script src="../js/avatar.js?v=1"></script>
-<script src="../js/session.js?v=1"></script>
+<script src="../js/session.js?v=2"></script>
+<script src="../js/replay.js?v=1"></script>
 <script src="chess.js?v=1"></script>
 <script src="ai.js?v=1"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

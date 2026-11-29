@@ -15,6 +15,7 @@
   function freshGame(ai) {
     var s = F.newState(F.initialBoard(), 'w');
     s.ai = ai === undefined ? { color: 'b', level: 'intermediaire' } : ai;
+    s.gameId = Date.now();
     return s;
   }
   function over() { return !!(state && (state.winner || state.draw)); }
@@ -24,11 +25,11 @@
   function checkRepetition() {
     if (over() || state.chain) return;
     var key = state.board.join(',') + state.turn, n = 1;
-    history.forEach(function (h) { if (h && !h.chain && h.turn === state.turn && h.board.join(',') + h.turn === key) n++; });
+    history.forEach(function (h) { if (h && h.gameId === state.gameId && !h.chain && h.turn === state.turn && h.board.join(',') + h.turn === key) n++; });
     if (n >= 3) state.draw = true;
   }
 
-  var state, history = [], selected = -1, pending = null, lastCaptured = [], preview = null;
+  var state, history = [], selected = -1, pending = null, lastCaptured = [], preview = null, replayView = null, replayCaptured = [];
   var el = function (id) { return document.getElementById(id); };
 
   function X(i) { return M + F.col(i) * S; }
@@ -70,7 +71,8 @@
   }
 
   function drawBoard() {
-    var view = preview ? (preview.state || preview.partial || state) : state;
+    var view = replayView || (preview ? (preview.state || preview.partial || state) : state);
+    var RS = replayView || state;
     var svg = el('board');
     svg.innerHTML = '';
     var W = M * 2 + (F.COLS - 1) * S, H = M * 2 + (F.ROWS - 1) * S;
@@ -88,15 +90,16 @@
     for (c = 0; c < F.COLS; c++) svgEl('text', { x: M + c * S, y: H - 14, 'text-anchor': 'middle' }, labels).textContent = F.LETTERS[c];
     for (r = 0; r < F.ROWS; r++) svgEl('text', { x: 22, y: M + (F.ROWS - 1 - r) * S + 5, 'text-anchor': 'middle' }, labels).textContent = r + 1;
 
-    var legal = (over() || preview) ? [] : F.legalMoves(state);
+    var legal = (over() || preview || replayView) ? [] : F.legalMoves(state);
     var movable = {};
     legal.forEach(function (m) { movable[m.from] = true; });
-    if (state.chain && !preview) selected = state.chain.piece;
+    if (state.chain && !preview && !replayView) selected = state.chain.piece;
 
     var fx = svgEl('g', {}, svg);
     // Tracé : aperçu de la saisie, chaîne en cours, ou dernier coup
     var path = null, pathCls = 'path';
-    if (preview && preview.path && preview.path.length) { path = preview.path; pathCls = 'path preview' + (preview.ok === false && !preview.incomplete ? ' bad' : ''); }
+    if (replayView) { if (RS.curPath) path = RS.curPath; else if (RS.lastPath) path = RS.lastPath; }
+    else if (preview && preview.path && preview.path.length) { path = preview.path; pathCls = 'path preview' + (preview.ok === false && !preview.incomplete ? ' bad' : ''); }
     else if (state.curPath) path = state.curPath;
     else if (state.lastPath) { path = state.lastPath; pathCls = 'path last'; }
     if (path) {
@@ -106,7 +109,7 @@
       });
     }
     // Pions capturés (aperçu ou dernier coup)
-    (preview ? (preview.captured || []) : lastCaptured).forEach(function (i) {
+    (replayView ? replayCaptured : preview ? (preview.captured || []) : lastCaptured).forEach(function (i) {
       svgEl('circle', { cx: X(i), cy: Y(i), r: 17, class: 'ghost' }, fx);
       svgEl('path', { d: 'M' + (X(i) - 8) + ' ' + (Y(i) - 8) + 'l16 16M' + (X(i) + 8) + ' ' + (Y(i) - 8) + 'l-16 16', class: 'cross' }, fx);
     });
@@ -149,6 +152,7 @@
   }
   function startDrag(e, i) {
     if (e.button !== undefined && e.button !== 0) return;
+    if (replayView) return;
     if (aiTurn()) { flash("C'est au tour de l'IA."); return; }
     if (preview) { el('moveInput').value = ''; preview = null; }
     if (pending || over()) return;
@@ -193,7 +197,7 @@
 
   /* ---------- Interactions ---------- */
   function onPiece(i) {
-    if (aiTurn()) return;
+    if (aiTurn() || replayView) return;
     if (preview) { el('moveInput').value = ''; preview = null; }
     if (pending || over()) return;
     if (state.chain) return;
@@ -207,7 +211,7 @@
   }
 
   function onTarget(m) {
-    if (aiTurn()) return;
+    if (aiTurn() || replayView) return;
     var ambiguous = m.approach.length && m.withdrawal.length;
     if (ambiguous) { pending = m; render(); return; }
     doPlay(m, null);
@@ -251,7 +255,48 @@
     after();
   }
 
-  function after() { checkRepetition(); recordIfOver(); save(); render(); maybeAI(); }
+  function after() { checkRepetition(); recordIfOver(); save(); render(); checkEnd(); maybeAI(); }
+
+  /* ---------- Fin de partie et relecture ---------- */
+  function resultText() {
+    if (state.draw) return 'Partie nulle : la même position est revenue trois fois.';
+    if (state.vela && state.winner !== state.vela.winner) return 'Vela réussi : le perdant est quitte (afa-bela).';
+    if (state.ai) return state.winner === state.ai.color ? "L'IA a gagné." : 'Bravo, tu as gagné !';
+    return (state.winner === 'w' ? 'Les Blancs' : 'Les Noirs') + ' ont gagné.';
+  }
+  function checkEnd() {
+    if (!over() || state.endShown || replayView || !window.Session) return;
+    state.endShown = true; save();
+    var extra = [];
+    var canVela = VELA_OK && !!state.winner && (!state.vela || state.winner === state.vela.winner);
+    if (canVela) extra.push({ label: el('btnVela').textContent, action: function () { el('btnVela').click(); } });
+    Session.endDialog({
+      key: SAVE_KEY, home: 'index.html', title: 'Partie terminée', text: resultText(), save: save,
+      onNew: function () { (state.ai ? el('btnNewAI') : el('btnNew')).click(); },
+      onReplay: openReplay, extra: extra
+    });
+  }
+  function openReplay() {
+    if (!window.Replay) return;
+    var list = history.filter(function (h) { return h && h.gameId === state.gameId; }).concat([state]);
+    var capt = function (a, b) {
+      var out = []; if (!a) return out;
+      a.board.forEach(function (p, i) { if (p && p !== a.turn && !b.board[i]) out.push(i); });
+      return out;
+    };
+    var label = function (k) {
+      var L = list[k];
+      if (k === 0) return 'position de départ';
+      if (L.current) return (L.turn === 'w' ? 'Blancs ' : 'Noirs ') + L.current.join('-') + ' …';
+      var last = L.log[L.log.length - 1];
+      return last ? (last.player === 'w' ? 'Blancs ' : 'Noirs ') + last.text : '';
+    };
+    Replay.open({
+      anchor: el('board'), count: list.length, start: 0, label: label,
+      show: function (k) { replayView = list[k]; replayCaptured = capt(list[k - 1], list[k]); selected = -1; preview = null; render(); },
+      close: function () { replayView = null; replayCaptured = []; render(); }
+    });
+  }
 
   /* Bilan contre l'IA : chaque partie terminée est comptée une fois. */
   function recordIfOver() {
@@ -302,7 +347,7 @@
       before.board.forEach(function (p, i) { if (p === opp && next.board[i] !== opp) lastCaptured.push(i); });
       next.ai = before.ai;
       state = next; selected = -1; pending = null;
-      checkRepetition(); save(); render(); maybeAI();
+      checkRepetition(); recordIfOver(); save(); render(); checkEnd(); maybeAI();
     }, 450);
   }
 
@@ -331,7 +376,7 @@
   /* ---------- Affichage ---------- */
   function render() {
     drawBoard();
-    if (window.Avatar) Avatar.strip(el('players'), Avatar.duel(state.ai), state.turn);
+    if (window.Avatar) Avatar.strip(el('players'), Avatar.duel(state.ai), (replayView || state).turn);
     var w = F.count(state.board, 'w'), b = F.count(state.board, 'b');
     el('scoreW').textContent = w; el('scoreB').textContent = b;
     el('label').textContent = state.ai
@@ -343,7 +388,8 @@
     el('aiColor').disabled = !state.ai;
     var status;
     var velaDone = state.winner && state.vela;
-    if (state.draw) status = 'Partie nulle : la même position est revenue trois fois.';
+    if (replayView) status = 'Relecture : ' + (replayView.turn === 'w' ? 'aux Blancs' : 'aux Noirs') + ' de jouer · Blancs ' + F.count(replayView.board, 'w') + ', Noirs ' + F.count(replayView.board, 'b') + '.';
+    else if (state.draw) status = 'Partie nulle : la même position est revenue trois fois.';
     else
     if (velaDone && state.winner !== state.vela.winner) status = 'Vela réussi : ' + (state.ai && state.winner === state.ai.color ? "l'IA est quitte" : (state.ai ? 'tu es quitte' : (state.winner === 'w' ? 'les Blancs sont quittes' : 'les Noirs sont quittes'))) + ' (afa-bela). Place à une partie normale.';
     else if (velaDone) status = 'Le vela est perdu : ' + (state.winner === 'w' ? 'les Blancs' : 'les Noirs') + ' gardent leur avance. Le perdant peut redemander le vela.';
@@ -385,6 +431,7 @@
     } else vi.hidden = true;
     el('btnUndo').disabled = history.length === 0;
     el('btnHint').disabled = over() || aiTurn() || !!pending;
+    el('btnReview').hidden = !state.log.length;
 
     var log = el('log'); log.innerHTML = '';
     var items = state.log.slice();
@@ -419,6 +466,7 @@
       (p.canContinue ? ', la chaîne peut continuer' : '') + '. Entrée pour jouer, Échap pour effacer.';
   }
   function playTyped() {
+    if (replayView) return;
     var txt = el('moveInput').value;
     if (!txt.trim()) return;
     if (aiTurn()) { flash("C'est au tour de l'IA."); return; }
@@ -447,12 +495,13 @@
       if (!state.winner) return;
       aiToken++; aiBusy = false;
       var v = F.newVela(state.winner);
-      v.ai = state.ai;
+      v.ai = state.ai; v.gameId = Date.now();
       var loser = v.turn === 'w' ? 'Blancs' : 'Noirs';
       resetTo(v, 'Vela : les ' + loser + ' commencent et prennent un pion par tour.');
     });
     el('btnUndo').addEventListener('click', undo);
     el('btnHint').addEventListener('click', showHint);
+    el('btnReview').addEventListener('click', openReplay);
     el('btnNew').addEventListener('click', function () {
       aiToken++; aiBusy = false;
       resetTo(freshGame(null), 'Nouvelle partie à deux joueurs. Annuler ramène la partie précédente.');
@@ -483,6 +532,7 @@
     el('btnImport').addEventListener('click', function () {
       var s = F.importText(el('exportBox').value);
       if (!s) { flash('Position illisible. Format : Trait : Blancs | Blancs : a1 b2 | Noirs : c4 d5'); return; }
+      s.gameId = Date.now(); s.ai = state.ai;
       resetTo(s, 'Position chargée.');
     });
     window.addEventListener('hashchange', function () { var s = readHash(); if (s) resetTo(s, 'Position chargée depuis le lien.'); });

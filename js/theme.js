@@ -9,9 +9,29 @@
     else document.documentElement.removeAttribute('data-mode');
   }
   apply(get());
+  /* Racine du site, déduite de l'adresse de ce script (js/theme.js ou ../js/theme.js). */
+  var me = document.currentScript && document.currentScript.getAttribute('src') || 'js/theme.js';
+  var ROOT = me.replace(/js\/theme\.js.*$/, '');
+
   document.addEventListener('DOMContentLoaded', function () {
     var header = document.querySelector('header.top');
     if (!header) return;
+    // Barre de navigation entre les pages
+    var here = location.pathname.replace(/\\/g, '/');
+    var links = [['index.html', 'Accueil', /\/(index\.html)?$/], ['fanorona/index.html', 'Fanorona', /\/fanorona\//],
+      ['echecs/index.html', 'Échecs', /\/echecs\//], ['domino/index.html', 'Domino', /\/domino\//], ['regles.html', 'Règles', /regles\.html$/]];
+    var nav = document.createElement('nav');
+    nav.className = 'sitenav'; nav.setAttribute('aria-label', 'Navigation');
+    var current = -1;
+    links.forEach(function (l, i) { if (current < 0 && i > 0 && l[2].test(here)) current = i; });
+    if (current < 0 && links[0][2].test(here.replace(/\/(fanorona|echecs|domino)\/.*$/, '/x'))) current = 0;
+    links.forEach(function (l, i) {
+      var a = document.createElement('a');
+      a.href = ROOT + l[0]; a.textContent = l[1];
+      if (i === current) a.setAttribute('aria-current', 'page');
+      nav.appendChild(a);
+    });
+    header.appendChild(nav);
     var box = document.createElement('div');
     box.className = 'theme';
     box.setAttribute('role', 'group');

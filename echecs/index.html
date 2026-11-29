@@ -7,7 +7,7 @@
 <title>Échecs | Jeux de société</title>
 <meta name="description" content="Jouer aux échecs dans le navigateur, contre une IA à trois niveaux ou à deux.">
 <script src="../js/theme.js?v=1"></script>
-<link rel="stylesheet" href="../css/style.css?v=7">
+<link rel="stylesheet" href="../css/style.css?v=9">
 </head>
 <body>
 <header class="top">
@@ -21,6 +21,7 @@
       <span id="turnDot" class="dot white"></span>
       <span id="status">Chargement…</span>
     </div>
+    <div id="players" class="players"></div>
     <div class="taken" id="takenTop"></div>
     <div id="cboard" class="cboard" role="grid" aria-label="Échiquier"></div>
     <div class="taken" id="takenBottom"></div>
@@ -38,6 +39,7 @@
       <button id="btnNewAI" class="btn primary">Nouvelle partie contre l'IA</button>
       <button id="btnNew" class="btn">Nouvelle partie à deux</button>
       <button id="btnFlip" class="btn">Retourner l'échiquier</button>
+      <button id="btnQuit" class="btn quit">Quitter</button>
     </div>
     <div id="flash" class="flash" hidden></div>
   </section>
@@ -97,8 +99,10 @@
 </main>
 
 <script src="../js/stats.js?v=1"></script>
+<script src="../js/avatar.js?v=1"></script>
+<script src="../js/session.js?v=1"></script>
 <script src="chess.js?v=1"></script>
 <script src="ai.js?v=1"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
 <title>Domino | Jeux de société</title>
 <meta name="description" content="Domino double-six à 2, 3 ou 4 joueurs, entre amis ou contre l'IA : jeu bloqué ou avec pioche.">
 <script src="../js/theme.js?v=1"></script>
-<link rel="stylesheet" href="../css/style.css?v=7">
+<link rel="stylesheet" href="../css/style.css?v=9">
 </head>
 <body>
 <header class="top">
@@ -30,7 +30,7 @@
     <div class="table-info"><span id="ends"></span><span id="stockInfo"></span></div>
 
     <div class="me">
-      <div class="me-head"><strong id="meName">Ta main</strong> <span id="meInfo" class="muted"></span></div>
+      <div class="me-head"><span id="meAvatar"></span><strong id="meName">Ta main</strong> <span id="meInfo" class="muted"></span></div>
       <div id="hand" class="hand"></div>
     </div>
 
@@ -38,7 +38,9 @@
       <button id="btnDraw" class="btn primary" hidden>Piocher</button>
       <button id="btnPass" class="btn primary" hidden>Passer</button>
       <button id="btnHint" class="btn">Indice</button>
+      <button id="btnReplayPrev" class="btn" hidden>Revoir la manche précédente</button>
       <button id="btnSetup" class="btn">Nouvelle partie</button>
+      <button id="btnQuit" class="btn quit">Quitter</button>
     </div>
     <div id="flash" class="flash" hidden></div>
 
@@ -54,7 +56,30 @@
         <h2 id="resTitle"></h2>
         <p id="resText"></p>
         <div id="resHands" class="res-hands"></div>
-        <div class="actions"><button id="btnNext" class="btn primary">Manche suivante</button></div>
+        <div class="actions">
+          <button id="btnNext" class="btn primary">Manche suivante</button>
+          <button id="btnReview" class="btn">Revoir la manche</button>
+          <button id="btnSaveQuit" class="btn">Enregistrer et quitter</button>
+          <button id="btnQuitNoSave" class="btn danger">Quitter sans enregistrer</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="replay" class="overlay" hidden>
+      <div class="overlay-card wide replay">
+        <h2 id="rpTitle">Revoir la manche</h2>
+        <p id="rpText" class="rp-text"></p>
+        <div id="rpLine" class="line rp-line"></div>
+        <div id="rpHands" class="res-hands"></div>
+        <input id="rpSlider" type="range" min="0" value="0" aria-label="Étape">
+        <div class="actions">
+          <button id="rpFirst" class="btn" aria-label="Début">⏮</button>
+          <button id="rpPrev" class="btn" aria-label="Précédent">◀</button>
+          <button id="rpPlay" class="btn primary">Lecture</button>
+          <button id="rpNext" class="btn" aria-label="Suivant">▶</button>
+          <button id="rpLast" class="btn" aria-label="Fin">⏭</button>
+          <button id="rpClose" class="btn quit">Fermer</button>
+        </div>
       </div>
     </div>
 
@@ -132,7 +157,9 @@
 </main>
 
 <script src="../js/stats.js?v=1"></script>
+<script src="../js/avatar.js?v=1"></script>
+<script src="../js/session.js?v=1"></script>
 <script src="domino.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

@@ -36,6 +36,7 @@
 
   function save() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify({ state: state, history: history.slice(-200) })); } catch (e) { }
+    if (window.Session) Session.stamp(SAVE_KEY, (state.ai ? "contre l'IA " + LEVEL_NAMES[state.ai.level] : 'à deux') + ', Blancs ' + F.count(state.board, 'w') + ' pions, Noirs ' + F.count(state.board, 'b'));
   }
   function load() {
     var fromHash = readHash();
@@ -330,6 +331,7 @@
   /* ---------- Affichage ---------- */
   function render() {
     drawBoard();
+    if (window.Avatar) Avatar.strip(el('players'), Avatar.duel(state.ai), state.turn);
     var w = F.count(state.board, 'w'), b = F.count(state.board, 'b');
     el('scoreW').textContent = w; el('scoreB').textContent = b;
     el('label').textContent = state.ai
@@ -487,6 +489,12 @@
     if (location.hash) history_clearHash();
     if (window.Bilan) Bilan.render(el('stats'), GAME_ID);
     render();
+    function inProgress() { return !!state && !over() && (state.log.length > 0 || !!state.current); }
+    function startNew() { (state.ai ? el('btnNewAI') : el('btnNew')).click(); }
+    if (window.Session) {
+      Session.offerResume({ key: SAVE_KEY, inProgress: inProgress(), onNew: startNew });
+      Session.bindQuit({ key: SAVE_KEY, button: el('btnQuit'), home: 'index.html', save: save, inProgress: inProgress, beforeDiscard: function () { aiToken++; aiBusy = true; } });
+    }
     maybeAI();
   });
 

@@ -5,6 +5,7 @@
   var LEVEL_NAMES = { facile: 'facile', intermediaire: 'intermédiaire', avance: 'avancée' };
   var RANK = { facile: 1, intermediaire: 2, avance: 3 };
   var state = null, selected = -1, hintIdx = -1, shownFor = -1, aiTimer = null, drag = null;
+  var replay = null, lastReplay = null, rp = { steps: [], k: 0, timer: null, back: null };
   var el = function (id) { return document.getElementById(id); };
 
   /* ---------- Dessin d'un domino (SVG) ---------- */
@@ -23,9 +24,29 @@
   function backSVG() { return '<svg class="tile v back" viewBox="0 0 40 80"><rect x="1" y="1" width="38" height="78" rx="7"/></svg>'; }
 
   /* ---------- Sauvegarde ---------- */
-  function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ state: state, shownFor: shownFor })); } catch (e) { } }
+  /* Enregistre chaque étape de la manche pour pouvoir la revoir. */
+  function snapshot() {
+    if (!state) return;
+    if (!replay || replay.round !== state.round || replay.match !== state.matchId) {
+      if (replay && replay.steps.length > 1 && replay.match === state.matchId) lastReplay = replay;
+      replay = { round: state.round, match: state.matchId, steps: [] };
+    }
+    var key = state.log.length + ':' + state.line.length + ':' + state.players.map(function (p) { return p.hand.length; }).join(',');
+    var last = replay.steps[replay.steps.length - 1];
+    if (last && last.key === key) return;
+    replay.steps.push({
+      key: key, text: state.log[state.log.length - 1].text, turn: state.turn,
+      line: state.line.map(function (t) { return { l: t.l, r: t.r, d: t.d }; }),
+      hands: state.players.map(function (p) { return p.hand.map(function (t) { return t.slice(); }); })
+    });
+  }
+  function save() {
+    snapshot();
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ state: state, shownFor: shownFor, replay: replay, lastReplay: lastReplay })); } catch (e) { }
+    if (window.Session && state) Session.stamp(SAVE_KEY, state.players.length + ' joueurs, manche ' + state.round + ', scores ' + state.players.map(function (p) { return p.score; }).join(' / '));
+  }
   function load() {
-    try { var d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && d.state) { state = d.state; shownFor = d.shownFor; } } catch (e) { }
+    try { var d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && d.state) { state = d.state; shownFor = d.shownFor; replay = d.replay || null; lastReplay = d.lastReplay || null; } } catch (e) { }
   }
 
   function humans() { return state.players.filter(function (p) { return p.type === 'human'; }).length; }
@@ -53,7 +74,7 @@
     state.players.forEach(function (p, i) {
       if (i === v) return;
       opp += '<div class="opp-card' + (i === state.turn && !state.roundResult ? ' active' : '') + '">' +
-        '<div class="opp-name">' + esc(p.name) + '</div>' +
+        '<div class="opp-head">' + av(p, i) + '<div class="opp-name">' + esc(p.name) + '</div></div>' +
         '<div class="backs">' + p.hand.map(backSVG).join('') + '</div>' +
         '<div class="opp-meta">' + p.hand.length + ' domino' + (p.hand.length > 1 ? 's' : '') + ' · ' + p.score + ' pts</div></div>';
     });
@@ -69,6 +90,7 @@
     // Ma main
     var me = v >= 0 ? state.players[v] : null;
     el('meName').textContent = me ? (humans() > 1 ? 'Main de ' + me.name : 'Ta main') : 'Main cachée';
+    el('meAvatar').innerHTML = me ? av(me, v) : '';
     el('meInfo').textContent = me ? me.hand.length + ' dominos · ' + D.handPips(me.hand) + ' points en main · ' + me.score + ' pts au score' : '';
     var playable = {};
     legal.forEach(function (m) { playable[m.i] = true; });
@@ -86,6 +108,7 @@
     el('btnDraw').hidden = !(myTurn && D.canDraw(state));
     el('btnPass').hidden = !(myTurn && D.mustPass(state));
     el('btnHint').disabled = !myTurn || !legal.length;
+    el('btnReplayPrev').hidden = !(lastReplay && lastReplay.steps.length > 1 && !state.roundResult);
 
     // Statut
     var st;
@@ -127,8 +150,11 @@
         (p.hand.length ? p.hand.map(function (t) { return tileSVG(t[0], t[1], true, 'small'); }).join('') : '<span class="muted">main vide</span>') + '</div></div>';
     }).join('');
     el('btnNext').textContent = over ? 'Nouvelle partie' : 'Manche suivante';
+    el('btnSaveQuit').hidden = over;
+    el('btnQuitNoSave').textContent = over ? 'Quitter' : 'Quitter sans enregistrer';
   }
 
+  function av(p, i) { return window.Avatar ? Avatar.svg(p.type === 'ai' ? 'ai' : 'human', i, p.level, 34) : ''; }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   /* ---------- Déroulement ---------- */
@@ -271,9 +297,39 @@
       else players.push({ name: 'IA ' + (i + 1) + ' (' + LEVEL_NAMES[types[i]] + ')', type: 'ai', level: types[i] });
     }
     state = D.newMatch({ players: players, mode: el('mode').value, handSize: +el('handSize').value, target: +el('target').value });
+    state.matchId = Date.now(); replay = null; lastReplay = null;
     shownFor = -1;
     el('setup').hidden = true;
     after();
+  }
+
+  /* ---------- Revoir une manche ---------- */
+  function openReplay(r, back) {
+    if (!r || !r.steps.length) return;
+    rp.steps = r.steps; rp.k = 0; rp.back = back || null;
+    el('rpTitle').textContent = 'Revoir la manche ' + r.round;
+    el('rpSlider').max = rp.steps.length - 1;
+    el('result').hidden = true;
+    el('replay').hidden = false;
+    drawReplay();
+  }
+  function drawReplay() {
+    var st = rp.steps[rp.k];
+    el('rpSlider').value = rp.k;
+    el('rpText').textContent = 'Étape ' + (rp.k + 1) + ' / ' + rp.steps.length + ' : ' + st.text;
+    el('rpLine').innerHTML = st.line.length ? st.line.map(function (t) { return tileSVG(t.l, t.r, t.d, 'small2'); }).join('') : '<p class="muted empty">Aucun domino posé.</p>';
+    el('rpHands').innerHTML = state.players.map(function (p, i) {
+      var hd = st.hands[i] || [];
+      return '<div class="res-row' + (i === st.turn ? ' now' : '') + '"><div class="opp-head">' + av(p, i) + '<strong>' + esc(p.name) + '</strong> · ' + D.handPips(hd) + ' en main</div><div class="res-tiles">' +
+        (hd.length ? hd.map(function (t) { return tileSVG(t[0], t[1], true, 'small'); }).join('') : '<span class="muted">main vide</span>') + '</div></div>';
+    }).join('');
+    el('rpPlay').textContent = rp.timer ? 'Pause' : 'Lecture';
+  }
+  function rpGo(k) { rp.k = Math.max(0, Math.min(rp.steps.length - 1, k)); drawReplay(); }
+  function rpStop() { clearInterval(rp.timer); rp.timer = null; }
+  function closeReplay() {
+    rpStop(); el('replay').hidden = true;
+    if (rp.back === 'result') renderResult();
   }
 
   /* ---------- Démarrage ---------- */
@@ -299,12 +355,37 @@
       state = D.newRound(state); shownFor = -1; after();
     });
     el('btnSetup').addEventListener('click', openSetup);
+    el('btnReview').addEventListener('click', function () { openReplay(replay, 'result'); });
+    el('btnReplayPrev').addEventListener('click', function () { openReplay(lastReplay, null); });
+    el('rpFirst').addEventListener('click', function () { rpStop(); rpGo(0); });
+    el('rpPrev').addEventListener('click', function () { rpStop(); rpGo(rp.k - 1); });
+    el('rpNext').addEventListener('click', function () { rpStop(); rpGo(rp.k + 1); });
+    el('rpLast').addEventListener('click', function () { rpStop(); rpGo(rp.steps.length - 1); });
+    el('rpSlider').addEventListener('input', function () { rpStop(); rpGo(+el('rpSlider').value); });
+    el('rpPlay').addEventListener('click', function () {
+      if (rp.timer) { rpStop(); drawReplay(); return; }
+      if (rp.k >= rp.steps.length - 1) rp.k = 0;
+      rp.timer = setInterval(function () { if (rp.k >= rp.steps.length - 1) { rpStop(); drawReplay(); return; } rpGo(rp.k + 1); }, 1000);
+      drawReplay();
+    });
+    el('rpClose').addEventListener('click', closeReplay);
+    el('btnSaveQuit').addEventListener('click', function () { save(); location.href = '../index.html'; });
+    el('btnQuitNoSave').addEventListener('click', function () {
+      clearTimeout(aiTimer); state = null;
+      if (window.Session) Session.discard(SAVE_KEY); else try { localStorage.removeItem(SAVE_KEY); } catch (e) { }
+      location.href = '../index.html';
+    });
     el('btnCancelSetup').addEventListener('click', function () { el('setup').hidden = true; });
     el('nPlayers').addEventListener('change', renderSeats);
     el('handSize').addEventListener('change', renderSeats);
     el('setupForm').addEventListener('submit', startMatch);
     if (window.Bilan) Bilan.render(el('stats'), 'domino');
     render();
+    function inProgress() { return !!state && (state.matchWinner === null || state.matchWinner === undefined) && (state.round > 1 || state.line.length > 0 || state.log.length > 1); }
+    if (window.Session) {
+      Session.offerResume({ key: SAVE_KEY, inProgress: inProgress(), onNew: function () { clearTimeout(aiTimer); openSetup(); } });
+      Session.bindQuit({ key: SAVE_KEY, button: el('btnQuit'), home: '../index.html', save: save, inProgress: inProgress, beforeDiscard: function () { clearTimeout(aiTimer); state = null; } });
+    }
     if (state) scheduleAI();
   });
 })();

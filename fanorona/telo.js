@@ -131,7 +131,10 @@
   var el = function (id) { return document.getElementById(id); };
   function X(i) { return M + col(i) * S; }
   function Y(i) { return M + (N - 1 - row(i)) * S; }
-  function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ state: state, history: history.slice(-100) })); } catch (e) { } }
+  function save() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ state: state, history: history.slice(-100) })); } catch (e) { }
+    if (root.Session) Session.stamp(SAVE_KEY, (state.ai ? "contre l'IA " + LEVEL_NAMES[state.ai.level] : 'à deux') + ', ' + state.log.length + ' coups joués');
+  }
   function load() {
     try { var raw = localStorage.getItem(SAVE_KEY); if (raw) { var d = JSON.parse(raw); history = d.history || []; return d.state; } } catch (e) { }
     var s = newState(); s.ai = { color: 'b', level: 'intermediaire' }; return s;
@@ -178,6 +181,7 @@
 
   function render() {
     draw();
+    if (root.Avatar) Avatar.strip(el('players'), Avatar.duel(state.ai), state.turn);
     var status;
     if (state.winner) status = state.ai ? (state.winner === state.ai.color ? "L'IA a aligné ses trois pions." : 'Bravo, tes trois pions sont alignés !') : (state.winner === 'w' ? 'Les Blancs' : 'Les Noirs') + ' ont gagné.';
     else if (state.draw) status = 'Partie nulle : la même position est revenue trois fois.';
@@ -312,6 +316,12 @@
     });
     el('btnNew').addEventListener('click', function () { reset(null, 'Nouvelle partie à deux joueurs.'); });
     if (root.Bilan) Bilan.render(el('stats'), 'fanorona-telo');
-    render(); maybeAI();
+    render();
+    function inProgress() { return !!state && !state.winner && !state.draw && state.log.length > 0; }
+    if (root.Session) {
+      Session.offerResume({ key: SAVE_KEY, inProgress: inProgress(), onNew: function () { (state.ai ? el('btnNewAI') : el('btnNew')).click(); } });
+      Session.bindQuit({ key: SAVE_KEY, button: el('btnQuit'), home: 'index.html', save: save, inProgress: inProgress, beforeDiscard: function () { aiToken++; aiBusy = true; } });
+    }
+    maybeAI();
   });
 })(this);

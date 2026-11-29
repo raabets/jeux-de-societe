@@ -17,6 +17,7 @@
         ai: ai, flipped: flipped, recorded: recorded
       }));
     } catch (e) { }
+    if (window.Session) Session.stamp(SAVE_KEY, (ai ? "contre l'IA " + LEVEL_NAMES[ai.level] : 'à deux') + ', ' + Math.ceil(game.history().length / 2) + ' coups joués');
   }
   function load() {
     try {
@@ -48,6 +49,7 @@
   }
 
   function render() {
+    if (window.Avatar) Avatar.strip(el('players'), Avatar.duel(ai), game.turn());
     var board = el('cboard');
     board.innerHTML = '';
     var hist = game.history({ verbose: true }), last = hist[hist.length - 1];
@@ -316,6 +318,12 @@
     el('opponent').addEventListener('change', setOpponent);
     el('aiColor').addEventListener('change', setOpponent);
     if (window.Bilan) Bilan.render(el('stats'), 'echecs');
-    render(); maybeAI();
+    render();
+    function inProgress() { return !game.game_over() && game.history().length > 0; }
+    if (window.Session) {
+      Session.offerResume({ key: SAVE_KEY, inProgress: inProgress(), onNew: function () { newGame(!!ai); } });
+      Session.bindQuit({ key: SAVE_KEY, button: el('btnQuit'), home: '../index.html', save: save, inProgress: inProgress, beforeDiscard: function () { aiToken++; aiBusy = true; } });
+    }
+    maybeAI();
   });
 })();

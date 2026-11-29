@@ -2,7 +2,7 @@
 
 Jeux de plateau jouables dans le navigateur, en HTML, CSS et JavaScript, sans étape de compilation. Ouvre `index.html` pour choisir un jeu.
 
-Commun à tous les jeux : thème minimaliste bleu avec mode jour, nuit ou automatique (`js/theme.js`), mode d'emploi complet (`regles.html`), bouton **Indice** (le coup que jouerait l'IA avancée) et **bilan contre l'IA** par jeu et par niveau (`js/stats.js`).
+Commun à tous les jeux : avatars des joueurs (`js/avatar.js`), bouton Quitter avec ou sans enregistrement et reprise de la partie au retour (`js/session.js`), thème minimaliste bleu avec mode jour, nuit ou automatique (`js/theme.js`), mode d'emploi complet (`regles.html`), bouton **Indice** (le coup que jouerait l'IA avancée) et **bilan contre l'IA** par jeu et par niveau (`js/stats.js`).
 
 ## Fanorona (`fanorona/`)
 
@@ -36,6 +36,7 @@ La génération des coups légaux utilise [chess.js](https://github.com/jhlywa/c
 - Double-six (28 dominos), de 2 à 4 joueurs : chaque place est un ami sur le même appareil (la main est cachée entre deux tours) ou une IA à trois niveaux.
 - Jeu bloqué ou avec pioche, 5 ou 7 dominos par joueur, partie en manches jusqu'à 90, 120, 160 ou 180 points.
 - Le joueur au double le plus fort commence, avec le domino de son choix. Celui qui vide sa main marque les points restant chez les autres ; en jeu bloqué, le plus petit total gagne (personne ne marque en cas d'égalité).
+- En fin de manche : manche suivante, revoir la manche pas à pas, enregistrer et quitter, ou quitter.
 - Moteur et IA dans `domino/domino.js`, testables avec Node.
 
 ## Licence

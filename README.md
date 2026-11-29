@@ -39,6 +39,17 @@ La génération des coups légaux utilise [chess.js](https://github.com/jhlywa/c
 - En fin de manche : manche suivante, revoir la manche pas à pas, enregistrer et quitter, ou quitter.
 - Moteur et IA dans `domino/domino.js`, testables avec Node.
 
+## Comptes joueurs (Supabase)
+
+Inscription, connexion et parties enregistrées dans le compte (retrouvées sur tous les appareils). Sans configuration, le site fonctionne sans comptes, avec les sauvegardes du navigateur.
+
+1. Créer un projet gratuit sur [supabase.com](https://supabase.com).
+2. Dans **SQL Editor**, exécuter `supabase/schema.sql` (tables `profiles` et `saved_games`, règles d'accès RLS).
+3. Dans **Authentication > URL Configuration**, mettre l'adresse du site (par exemple `https://raabets.github.io/jeux-de-societe/`) dans *Site URL* et dans *Redirect URLs*.
+4. Dans **Project Settings > API**, copier l'URL du projet et la clé publique `anon` dans `js/config.js`. Ne jamais y mettre la clé `service_role`.
+
+Fichiers : `js/account.js` (comptes et synchronisation), `compte.html` et `js/compte.js` (page Mon compte), `js/vendor/supabase.js` (supabase-js 2.119.0, licence MIT).
+
 ## Licence
 
 MIT, voir le fichier `LICENSE`.

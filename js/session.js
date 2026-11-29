@@ -10,9 +10,11 @@
   /* À appeler à chaque sauvegarde : garde la date et un court résumé. */
   function stamp(key, summary) {
     try { localStorage.setItem(metaKey(key), JSON.stringify({ at: Date.now(), summary: summary || '' })); } catch (e) { }
+    if (root.Account) Account.sync(key, summary); // copie dans le compte si le joueur est connecté
   }
   function discard(key) {
     try { localStorage.removeItem(key); localStorage.removeItem(metaKey(key)); } catch (e) { }
+    if (root.Account) Account.forget(key);
   }
 
   function when(ts) {
@@ -58,15 +60,39 @@
   /* Bouton Quitter : enregistrer et quitter, quitter sans enregistrer, ou rester.
      opts = { key, button, home, save: function, inProgress: function -> bool } */
   function bindQuit(opts) {
-    var btn = opts.button;
-    if (!btn) return;
-    btn.addEventListener('click', function () {
-      if (opts.inProgress && !opts.inProgress()) { location.href = opts.home; return; }
+    function leave(dest) {
+      if (opts.inProgress && !opts.inProgress()) { location.href = dest; return; }
       dialog('Quitter la partie', 'Veux-tu enregistrer la partie pour la reprendre plus tard ?', [
-        { label: 'Enregistrer et quitter', primary: true, action: function () { if (opts.save) opts.save(); location.href = opts.home; } },
-        { label: 'Quitter sans enregistrer', danger: true, action: function () { if (opts.beforeDiscard) opts.beforeDiscard(); discard(opts.key); location.href = opts.home; } },
+        { label: 'Enregistrer et quitter', primary: true, action: function () { if (opts.save) opts.save(); location.href = dest; } },
+        { label: 'Quitter sans enregistrer', danger: true, action: function () { if (opts.beforeDiscard) opts.beforeDiscard(); discard(opts.key); location.href = dest; } },
         { label: 'Rester' }
       ]);
+    }
+    if (opts.button) opts.button.addEventListener('click', function () { leave(opts.home); });
+
+    // Menu, fil d'Ariane, compte : quitter la page pendant une partie passe par la même question.
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || a.target === '_blank') return;
+      if (!a.closest('header.top, footer, .crumbs, .sitenav, .more')) return;
+      var href = a.getAttribute('href');
+      if (!href || href.charAt(0) === '#') return;
+      if (!opts.inProgress || !opts.inProgress()) return;
+      e.preventDefault();
+      leave(a.href);
+    }, true);
+
+    // Même partie ouverte dans un autre onglet du navigateur : prévenir au lieu d'écraser en silence.
+    var warned = false;
+    window.addEventListener('storage', function (e) {
+      if (e.key !== opts.key || warned) return;
+      warned = true;
+      dialog('Partie modifiée dans un autre onglet',
+        e.newValue === null ? 'Cette partie a été supprimée dans un autre onglet.' :
+          'Cette partie a été jouée dans un autre onglet. Recharge la page pour la suivre ici ; sinon, ton prochain coup remplacera la sauvegarde de l’autre onglet.', [
+          { label: 'Recharger la page', primary: true, action: function () { location.reload(); } },
+          { label: 'Continuer ici', action: function () { warned = false; } }
+        ]);
     });
   }
 
